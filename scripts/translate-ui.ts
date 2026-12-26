@@ -23,7 +23,7 @@ const NOTES: Record<string, string> = {
   'mark.repairing': 'shown while working', 'again.before': 'the recording before the fix', 'again.after': 'the recording after the fix', 'publish.working': 'shown while the talking book is being made', 'publish.recap': 'the recap is played before the next page',
   'publish.reader': 'the person who read the page aloud', 'listen.play': 'start the audio', 'listen.position': 'sentence n out of total', 'listen.seek': 'slider that moves through the audio', 'listen.skipPreviously': 'jump over the recap, straight to the main page',
   'listen.previously': 'as in "previously, in this story"', 'say.previously': 'as in "previously, in this story", in the words of the person who read it', 'listen.readOne': 'invitation: read a page aloud for someone else', 'listen.keys': 'keyboard shortcuts of one key', 'again.fixed': 'status', 'again.reread': 'status: it was read a second time',
-  'desk.endHere': 'finish the page at this point', 'mark.list': 'marks written in the margin of the page', 'desk.waiting': 'the app waits for the reader', 'error.unfinished': 'open = not settled yet',
+  'desk.endHere': 'finish the page at this point', 'mark.list': 'marks written in the margin of the page', 'error.unfinished': 'open = not settled yet',
 }
 async function pass() {
   const jobs = Object.entries(files).flatMap(([lang, { have }]) => {
