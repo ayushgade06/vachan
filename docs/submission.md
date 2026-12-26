@@ -1,0 +1,63 @@
+# Submission material
+
+**Name:** Vachan (वाचन, "reading")
+**Track:** Read More Books
+**Tagline:** Read ten minutes aloud. Someone who can't see gets the page.
+**Live:** https://vachan-gamma.vercel.app
+**Finished sample:** https://vachan-gamma.vercel.app/listen/sample-idgah-hindi
+
+## Short description
+
+Vachan turns your reading resolution into a talking book for someone who can't see. Read a page aloud and it marks the words you skipped, the words you changed, and the words the scan got wrong. Fix a sentence by reading it again or in a consented copy of your own voice, then publish a page that works by ear.
+
+## Long description
+
+Reading resolutions fail because nobody is waiting. Vachan gives your reading a listener.
+
+Open a sample page or photograph your own, and read it aloud. Words take ink as you say them. The page and your voice act as two witnesses: where they differ, Sarvam Prism judges whether you slipped or the scan is wrong. You decide; the text never changes by itself.
+
+A slip can be read again, or spoken by a copy of your own voice. That needs your spoken permission with three random words, is labelled everywhere, and is deleted when you publish. Then you retell the page from memory, and your retelling opens the next page.
+
+The result is a listener page built for ears and keyboard, and an EPUB 3 book with synchronised audio. A page has gone the whole way in ten Indian languages. Accuracy was measured on real voices in Hindi and Marathi, and the misses are published too.
+
+## Features
+
+- Follows your reading word by word and marks differences about a second after you pause
+- Tells reader slips from scanning mistakes
+- Repairs a sentence in your own voice, with consent
+- Recap from memory, compared with key points quoted from the page
+- Listener page with spoken notices, sentence steps, speed and voice notes back
+- EPUB 3 with synchronised audio, passing EPUBCheck
+- Eight Sarvam products, each with a job (table in the README)
+
+## Demo, 90 seconds
+
+| Time | Screen | Voice |
+|---|---|---|
+| 0:00 | Finger on a real book page | "I promised to read more this year. So I made sure someone is waiting." |
+| 0:08 | Photo becomes text | "This is a page of a Marathi book." |
+| 0:15 | Words fill with ink; one word changed, one skipped, on purpose | You, reading |
+| 0:32 | The card: the page says, I heard | "I said the wrong word. It noticed." |
+| 0:40 | A real scanning mistake, if your page has one. Otherwise cut this shot | "Here the scan was wrong, and I was right." |
+| 0:50 | One sentence read again, one fixed | "This one I read again. This one it fixed in my voice, with my permission." |
+| 1:00 | Say it back | "Then I tell it back from memory. That becomes the recap." |
+| 1:08 | **Black screen.** The page plays | Nobody speaks over it |
+| 1:22 | Accuracy page and link | "Read ten minutes aloud. Someone who can't see gets the page." |
+
+Rehearse once with the same page. If the live site is slow on the day, the finished sample still plays.
+
+## Screenshots
+
+- [ ] Reading, with half the page in ink
+- [ ] The card for a changed word
+- [ ] Listener page, on a phone
+- [ ] Accuracy page
+
+## Before submitting
+
+- [ ] Open the live link in a private window, on a phone and a laptop
+- [ ] Read one full page yourself, start to finish
+- [ ] At least 200 Sarvam credits left
+- [ ] Repository public, video public with captions
+- [ ] Track set to Read More Books, with the email used on Luma
+- [ ] Final form from Discord sent by 3 PM on 29 December

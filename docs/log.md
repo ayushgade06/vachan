@@ -1,0 +1,37 @@
+# Decision log
+
+## 26 December 2026
+
+**Built:** M1 to M10 of the plan, and the parts of M0, M11 and M12 that do not need a person. Live at https://vachan-gamma.vercel.app.
+
+**Not built:** live transcription while speaking (F17), word meanings (F18), accounts (F19). All were optional in the plan.
+
+### Changes from the plan
+
+| Change | Why |
+|---|---|
+| M0 used FLEURS recordings, not the author's voice | Real voices with known text, available at once. The author's own test is still to do |
+| Interface translated by Sarvam 105B, not Mayura | Mayura merged lines and mixed in English. It still translates listener notes, one at a time |
+| 105B runs in JSON mode with reasoning off | With reasoning on, it could spend its whole answer on thinking and return nothing |
+| Recording at 24 kHz | One rate from microphone to book |
+| Cost booked before a call and removed on failure | Simpler than reserving and settling, and safe under parallel calls |
+| Recordings go to the database first, then to file storage | File storage took 2 to 4 seconds per write, and the reader was waiting for it. Median reply fell from 3.3 s to 0.95 s |
+| Red darkened from #D1332E to #C4281F | Contrast |
+| Marathi sample is by Lakshmibai Tilak | *Shyamchi Aai* is not on Wikisource |
+| Icons from lucide | One small, consistent set |
+| No note button on the sample book | A computer voice read it, so nobody would hear the note |
+
+### Bugs found by testing, and their causes
+
+- **Hidden server errors.** A Neon query runs again for every `then`. One insert ran three times and collided with itself; the browser's retry hid it. The journey test now fails on any server error.
+- **Page wider than a phone.** Hidden buttons for keyboard users hung off the right edge. They now take one pixel until focused.
+- **No way to stop the microphone while offline.** "Try again" replaced "Stop". Both now show.
+- **Silence became a word.** Recognition invents one. Silent recordings are refused; the limit was set against 163 real recordings.
+- **Odia marked `od`.** The standard code is `or`; a screen reader would have used the wrong voice.
+- **404 after the first deploy.** The Vercel project had no framework set. It is now in `vercel.json`.
+
+### Known problems
+
+- Marathi gets 6.7 false marks per 100 correct words. The goal was 3.
+- Older spellings in the Telugu, Malayalam and Punjabi samples get many marks.
+- The kind of mark is often wrong: a changed word may be called a scanning mistake.
