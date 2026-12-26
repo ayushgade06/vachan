@@ -1,9 +1,10 @@
-import { db, type TimelineItem } from './db.ts'
+import { db, type TimelineItem, type WordNote } from './db.ts'
 import type { Lang } from './languages.ts'
 
 export type Publication = {
   id: string; page_id: string; public_id: string; title: string; reader_name: string; synthetic: boolean
-  audio_key: string; epub_key: string; spoken: { title: string | null; repairs: string | null; previously: string | null }
+  audio_key: string; epub_key: string; spoken: { title: string | null; repairs: string | null; previously: string | null; picture?: string | null }
+  picture: string | null; words: WordNote[]
   timeline: TimelineItem[]; seconds: number; repaired_count: number; created_at: string
   language: Lang; book_title: string; author: string; source_url: string | null; reader_id: string
   recap_key: string | null; recap_text: string | null; next_id: string | null; previous_id: string | null

@@ -125,3 +125,10 @@ create table if not exists usage (
 );
 create index if not exists usage_day on usage (created_at);
 create index if not exists usage_reader_day on usage (reader_id, created_at);
+
+-- Written by AI, shown to the reader, and published only if the reader keeps them.
+alter table pages add column if not exists picture text;
+alter table pages add column if not exists words jsonb;
+alter table pages add column if not exists words_at timestamptz;
+alter table publications add column if not exists picture text;
+alter table publications add column if not exists words jsonb not null default '[]';

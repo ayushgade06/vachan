@@ -17,8 +17,10 @@ export type Page = {
   book_title: string; author: string; language: Lang; source_url: string | null; rights_basis: string
   image_key: string | null; image_type: string | null; parse_job_id: string | null
   status: 'parsing' | 'review' | 'reading' | 'published' | 'failed'; cursor: number
-  insights: Insights | null; created_at: string
+  insights: Insights | null; picture: string | null; words: WordNote[] | null; words_at: string | null; created_at: string
 }
+/** A hard word explained by AI. The source is a page its own search returned, or nothing. */
+export type WordNote = { word: string; meaning: string; source: string | null }
 export type Insights = { title: string; points: { point: string; quote: string }[] }
 export type Sentence = {
   id: string; page_id: string; position: number; paragraph: number; text: string; original_text: string

@@ -1,6 +1,6 @@
 import { tag } from './languages.ts'
 import { assemble, currentClips, encodeMp3 } from './book.ts'
-import { db, type TimelineItem } from './db.ts'
+import { db, type TimelineItem, type WordNote } from './db.ts'
 import { buildEpub } from './epub.ts'
 import { ApiError } from './errors.ts'
 import { load, remove, save } from './files.ts'
@@ -17,7 +17,7 @@ export function unfinished({ sentences, mismatches }: Pick<FullPage, 'sentences'
   return { marks: mismatches.length, unread }
 }
 
-export async function publishPage(full: FullPage, opts: { title: string; reader: string; synthetic: boolean; publicId: string }, meter: Meter) {
+export async function publishPage(full: FullPage, opts: { title: string; reader: string; synthetic: boolean; publicId: string; picture?: string; words?: WordNote[] }, meter: Meter) {
   const { page, sentences, takes } = full
   const left = unfinished(full)
   if (left.marks || left.unread) throw new ApiError(409, 'unfinished', 'Some words are still open. Settle every mark before publishing.')
@@ -38,31 +38,36 @@ export async function publishPage(full: FullPage, opts: { title: string; reader:
     const pcm = readWav(await speak(text, page.language, meter))
     return save('spoken', await encodeMp3(pcm), 'audio/mpeg', 'mp3')
   }
-  const [audio, title, repairs, previously] = await Promise.all([
+  const { picture = '', words = [] } = opts
+  const [audio, title, repairs, previously, pictureKey] = await Promise.all([
     encodeMp3(pcm),
     say([opts.title, page.author, readBy].filter(Boolean).join('. ') + '.'),
     repaired ? say(label('say.repairs', { n: repaired })) : null,
     prev ? say(label('say.previously')) : null,
+    picture ? say(`${label('say.picture')}. ${picture}`) : null,
   ])
   const secs = seconds(pcm)
   const epub = buildEpub({
     id: page.id, title: opts.title, bookTitle: page.book_title, author: page.author, reader: opts.reader, synthetic: opts.synthetic,
     language: tag(page.language), sourceUrl: page.source_url, rights: label(`rights.${page.rights_basis}`), modified: new Date(),
     timeline, audio, seconds: secs, previously: prev && prevAudio ? { text: prev.text, audio: prevAudio, seconds: mp3Seconds(prevAudio) } : null,
+    picture, words,
     labels: {
+      notes: label('notes.title'), picture: label('notes.picture'), words: label('notes.words'), ai: label('notes.ai'),
       previously: label('say.previously'), about: label('book.about'), contents: label('book.contents'), readBy: readBy || label('book.anonymous'),
       source: label('book.source'), rights: label('book.rights'), repairs: label('say.repairs', { n: repaired }), noRepairs: label('book.noRepairs'),
     },
   })
   const [audioKey, epubKey] = await Promise.all([save('books', audio, 'audio/mpeg', 'mp3'), save('books', epub, 'application/epub+zip', 'epub')])
-  const spoken = { title, repairs, previously }
+  const spoken = { title, repairs, previously, picture: pictureKey }
 
   const [old] = await sql`select audio_key, epub_key, spoken from publications where page_id = ${page.id}`
   const [row] = await sql`
-    insert into publications (page_id, public_id, title, reader_name, synthetic, audio_key, epub_key, spoken, timeline, seconds, repaired_count)
-    values (${page.id}, ${opts.publicId}, ${opts.title}, ${opts.reader}, ${opts.synthetic}, ${audioKey}, ${epubKey}, ${JSON.stringify(spoken)}::jsonb, ${JSON.stringify(timeline satisfies TimelineItem[])}::jsonb, ${secs}, ${repaired})
+    insert into publications (page_id, public_id, title, reader_name, synthetic, audio_key, epub_key, spoken, timeline, seconds, repaired_count, picture, words)
+    values (${page.id}, ${opts.publicId}, ${opts.title}, ${opts.reader}, ${opts.synthetic}, ${audioKey}, ${epubKey}, ${JSON.stringify(spoken)}::jsonb, ${JSON.stringify(timeline satisfies TimelineItem[])}::jsonb, ${secs}, ${repaired}, ${picture || null}, ${JSON.stringify(words)}::jsonb)
     on conflict (page_id) do update set title = excluded.title, reader_name = excluded.reader_name, audio_key = excluded.audio_key, epub_key = excluded.epub_key,
-      spoken = excluded.spoken, timeline = excluded.timeline, seconds = excluded.seconds, repaired_count = excluded.repaired_count
+      spoken = excluded.spoken, timeline = excluded.timeline, seconds = excluded.seconds, repaired_count = excluded.repaired_count,
+      picture = excluded.picture, words = excluded.words
     returning public_id, repaired_count, seconds`
   await sql`update pages set status = 'published' where id = ${page.id}`
   if (old) await remove([old.audio_key, old.epub_key, ...Object.values(old.spoken as Record<string, string | null>)])

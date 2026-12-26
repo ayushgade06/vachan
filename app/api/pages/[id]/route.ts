@@ -1,8 +1,11 @@
+import { after } from 'next/server'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
 import { remove } from '@/lib/files'
 import { blocksToSentences } from '@/lib/intake'
 import { fullPage, ownPage } from '@/lib/pages'
+import { meterFor } from '@/lib/limits'
+import { describePicture } from '@/lib/notes'
 import { route } from '@/lib/route'
 import { parsed } from '@/lib/sarvam'
 import { view } from '@/lib/view'
@@ -17,10 +20,14 @@ export const GET = route(async (_req, { id }) => {
       const list = blocksToSentences(r.blocks).map((s, position) => ({ ...s, position }))
       if (!list.length) await sql`update pages set status = 'failed' where id = ${id} and status = 'parsing'`
       // Two polls can arrive together. Only the one that changes the status inserts the sentences.
-      else await sql`
+      else {
+        const [won] = await sql`
         with p as (update pages set status = 'review' where id = ${id} and status = 'parsing' returning id)
         insert into sentences (page_id, position, paragraph, text, original_text, block_box)
-        select p.id, x.position, x.paragraph, x.text, x.text, x.box from p, jsonb_to_recordset(${JSON.stringify(list)}::jsonb) as x(position int, paragraph int, text text, box jsonb)`
+        select p.id, x.position, x.paragraph, x.text, x.text, x.box from p, jsonb_to_recordset(${JSON.stringify(list)}::jsonb) as x(position int, paragraph int, text text, box jsonb) returning id`
+        const { page, reader } = full
+        if (won) after(() => describePicture(page, meterFor(reader)).catch(() => {})) // no description; the reason is in the log
+      }
     }
     if (r.state !== 'working') full = { ...(await fullPage(id))!, reader: full.reader }
   }
@@ -59,7 +66,7 @@ async function pageFiles(id: string): Promise<string[]> {
     union all select audio_key from segments where page_id = ${id}
     union all select c->>'key' from takes t join sentences s on s.id = t.sentence_id, jsonb_array_elements(t.clips) c where s.page_id = ${id} and t.source = 'repaired'
     union all select audio_key from recaps where page_id = ${id}
-    union all select unnest(array[audio_key, epub_key, spoken->>'title', spoken->>'repairs', spoken->>'previously']) from publications where page_id = ${id}
+    union all select unnest(array[audio_key, epub_key, spoken->>'title', spoken->>'repairs', spoken->>'previously', spoken->>'picture']) from publications where page_id = ${id}
     union all select n.audio_key from notes n join publications p on p.id = n.publication_id where p.page_id = ${id}`
   return [...new Set(rows.map((r) => r.k).filter(Boolean))] as string[]
 }

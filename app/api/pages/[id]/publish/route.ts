@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/errors'
 import { insightsFor } from '@/lib/insights'
 import { meterFor } from '@/lib/limits'
+import { keptNotes, line } from '@/lib/notes'
 import { ownPage } from '@/lib/pages'
 import { publishPage } from '@/lib/publish'
 import { forgetVoice } from '@/lib/repair'
@@ -19,10 +20,12 @@ export const POST = route(async (req, { id }) => {
   const full = await ownPage(id)
   if (full.page.status !== 'reading') throw new ApiError(409, 'state', 'This page is already published.')
   const body = await req.json().catch(() => ({}))
-  const text = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '')
-  const title = text(body.title, 100)
+  const title = line(body.title, 100)
   if (!title) throw new ApiError(400, 'title', 'Give the page a title.')
-  const result = await publishPage(full, { title, reader: text(body.readerName, 60), synthetic: false, publicId: publicId() }, meterFor(full.reader))
+  const result = await publishPage(full, { title, reader: line(body.readerName, 60), synthetic: false,
+    // Only what the reader saw and sent back is published.
+    picture: full.page.picture ? line(body.picture, 400) : '', words: keptNotes(body.words, full.page.words ?? [], full.sentences.map((s) => s.text).join(' ')),
+    publicId: publicId() }, meterFor(full.reader))
   // The copied voice has done its job. It is deleted now, and the daily job would catch it if this failed.
   const voiceDeleted = await forgetVoice(full.reader).catch(() => false)
   return Response.json({ ...result, voiceDeleted }, { status: 201 })

@@ -1,9 +1,10 @@
 'use client'
 import { tag } from '@/lib/languages'
-import { AudioLines, Check, Copy, Download, Headphones, History } from 'lucide-react'
+import { AudioLines, Check, Copy, Download, Headphones, History, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import type { WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
 import { api, useSay, useSound, useT } from './client'
 import { PlayButton } from './Cards'
@@ -22,17 +23,36 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
   const [copied, setCopied] = useState(false)
   const [notes, setNotes] = useState(p.notes)
   const [origin, setOrigin] = useState('')
+  const [picture, setPicture] = useState<string | null>(null)
+  const [words, setWords] = useState<WordNote[]>([])
+  const [looking, setLooking] = useState(false)
   const lang = tag(p.language)
   useEffect(() => {
     setOrigin(location.origin)
     if (!p.publicId) api<{ title: string }>(`/api/pages/${p.id}/publish`).then((r) => setTitle((now) => now ?? r.title)).catch(() => setTitle((now) => now ?? ''))
+  }, [p.id, p.publicId])
+  // Written while the page was being read. Publishing never waits for it, and an answer that comes late is left out.
+  useEffect(() => {
+    if (p.publicId) return
+    let on = true, first = true
+    const ask = async () => {
+      const r = await api<{ picture: string | null; words: WordNote[]; looking: boolean }>(`/api/pages/${p.id}/notes`).catch(() => null)
+      if (!on) return
+      if (first && r?.picture) setPicture(r.picture)
+      first = false
+      if (r?.words.length) setWords(r.words)
+      setLooking(!!r?.looking)
+      if (r?.looking) setTimeout(ask, 3000)
+    }
+    void ask()
+    return () => { on = false }
   }, [p.id, p.publicId])
   const link = `${origin}/listen/${done}`
 
   async function publish() {
     setBusy(true); setProblem('')
     try {
-      const r = await api<{ publicId: string; voiceDeleted: boolean }>(`/api/pages/${p.id}/publish`, { json: { title, readerName: reader } })
+      const r = await api<{ publicId: string; voiceDeleted: boolean }>(`/api/pages/${p.id}/publish`, { json: { title, readerName: reader, picture, words } })
       setDone(r.publicId); setGone(r.voiceDeleted); if (r.voiceDeleted) setVoice(false)
       scrollTo({ top: 0 })
     } catch (e) { setProblem(say(e)) } finally { setBusy(false) }
@@ -52,6 +72,15 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
       <li><History aria-hidden />{p.recap ? t('publish.recap') : t('publish.norecap')}</li>
     </ul>
   )
+  const note = (label: string, value: string, max: number, change: (v: string) => void, drop: () => void, source?: string | null) => (
+    <div className="field">
+      <label className="field"><span>{label}</span><textarea className="input" rows={2} maxLength={max} value={value} lang={lang} onChange={(e) => change(e.target.value)} /></label>
+      <div className="foot">
+        {source ? <a className="hint" href={source} target="_blank" rel="noreferrer">{t('book.source')}: {new URL(source).hostname}</a> : <span />}
+        <button type="button" className="btn quiet danger" aria-label={`${t('notes.remove')}: ${label}`} onClick={drop}><X aria-hidden />{t('notes.remove')}</button>
+      </div>
+    </div>
+  )
   if (!done) return (
     <main className="plainpage" id="main">
       <h1 className="big">{t('publish.title')}</h1>
@@ -61,6 +90,15 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
           <input className="input" required maxLength={100} value={title ?? ''} disabled={title === null} onChange={(e) => setTitle(e.target.value)} lang={lang} style={{ font: '400 1.35rem/1.7 var(--book)' }} />
         </label>
         <label className="field"><span>{t('publish.reader')}</span><input className="input" maxLength={60} value={reader} autoComplete="name" onChange={(e) => setReader(e.target.value)} /><small>{t('publish.readerHint')}</small></label>
+        {(picture !== null || words.length > 0) && (
+          <fieldset className="stack ainotes">
+            <legend>{t('notes.title')}</legend>
+            <p className="hint">{t('notes.review')}</p>
+            {picture !== null && note(t('notes.picture'), picture, 400, setPicture, () => setPicture(null))}
+            {words.map((w, i) => <div key={w.word}>{note(t('notes.meaning', { word: w.word }), w.meaning, 300, (meaning) => setWords(words.map((x, j) => (j === i ? { ...x, meaning } : x))), () => setWords(words.filter((_, j) => j !== i)), w.source)}</div>)}
+          </fieldset>
+        )}
+        <p className="hint" role="status">{looking ? t('notes.looking') : ''}</p>
       </form>
       {voice && <div><p className="hint">{t('consent.deleted')}</p><button className="btn quiet" style={{ marginLeft: -12 }} onClick={() => void forget()}>{t('consent.delete')}</button></div>}
       <div className="dock">

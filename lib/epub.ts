@@ -1,7 +1,7 @@
 // EPUB 3 with Media Overlays: text and the reader's voice, sentence by sentence.
 
 import { strToU8, zipSync, type Zippable } from 'fflate'
-import type { TimelineItem } from './db.ts'
+import type { TimelineItem, WordNote } from './db.ts'
 
 export type Section = { text: string; audio: Uint8Array; seconds: number }
 export type Book = {
@@ -9,7 +9,8 @@ export type Book = {
   sourceUrl: string | null; rights: string; synthetic: boolean; modified: Date
   timeline: TimelineItem[]; audio: Uint8Array; seconds: number
   previously: Section | null
-  labels: { previously: string; about: string; contents: string; readBy: string; source: string; rights: string; repairs: string; noRepairs: string }
+  picture?: string; words?: WordNote[] // written by AI, and labelled as such
+  labels: { notes?: string; picture?: string; words?: string; ai?: string; previously: string; about: string; contents: string; readBy: string; source: string; rights: string; repairs: string; noRepairs: string }
 }
 
 export const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -36,6 +37,7 @@ ${pars.map((p, i) => `<par id="par${i + 1}"><text src="${doc}#${p.id}"/><audio s
   })
   const repaired = b.timeline.filter((t) => t.repaired)
   const overlaySeconds = b.timeline.reduce((n, t) => n + (t.end - t.start), 0)
+  const { picture = '', words = [], labels } = b, notes = !!picture || words.length > 0
   const prevSeconds = b.previously?.seconds ?? 0
 
   const files: Zippable = {
@@ -53,8 +55,11 @@ ${b.sourceUrl ? `<p>${esc(b.labels.source)}: <a href="${esc(b.sourceUrl)}">${esc
 <p>${esc(b.labels.rights)}: ${esc(b.rights)}</p>
 <p>${esc(repaired.length ? b.labels.repairs : b.labels.noRepairs)}</p>
 ${repaired.length ? `<ol>${repaired.map((t) => `<li>${esc(t.text)}</li>`).join('')}</ol>` : ''}</section>`)),
-    'EPUB/nav.xhtml': strToU8(xhtml(b.labels.contents, `<nav epub:type="toc" role="doc-toc" aria-labelledby="toc"><h1 id="toc">${esc(b.labels.contents)}</h1><ol>${b.previously ? `<li><a href="previously.xhtml">${esc(b.labels.previously)}</a></li>` : ''}<li><a href="page.xhtml">${esc(b.title)}</a></li><li><a href="about.xhtml">${esc(b.labels.about)}</a></li></ol></nav>`)),
+    'EPUB/nav.xhtml': strToU8(xhtml(b.labels.contents, `<nav epub:type="toc" role="doc-toc" aria-labelledby="toc"><h1 id="toc">${esc(b.labels.contents)}</h1><ol>${b.previously ? `<li><a href="previously.xhtml">${esc(b.labels.previously)}</a></li>` : ''}<li><a href="page.xhtml">${esc(b.title)}</a></li>${notes ? `<li><a href="notes.xhtml">${esc(labels.notes!)}</a></li>` : ''}<li><a href="about.xhtml">${esc(b.labels.about)}</a></li></ol></nav>`)),
   }
+  if (notes) files['EPUB/notes.xhtml'] = strToU8(xhtml(labels.notes!, `<section aria-labelledby="notes"><h1 id="notes">${esc(labels.notes!)}</h1><p>${esc(labels.ai!)}</p>
+${picture ? `<h2>${esc(labels.picture!)}</h2><p>${esc(picture)}</p>` : ''}
+${words.length ? `<h2>${esc(labels.words!)}</h2><dl>${words.map((w) => `<dt>${esc(w.word)}</dt><dd>${esc(w.meaning)}${w.source ? ` <a href="${esc(w.source)}">${esc(labels.source)}: ${esc(new URL(w.source).hostname)}</a>` : ''}</dd>`).join('')}</dl>` : ''}</section>`))
   if (b.previously) {
     files['EPUB/previously.xhtml'] = strToU8(xhtml(b.labels.previously, `<section aria-labelledby="prev"><h1 id="prev">${esc(b.labels.previously)}</h1><p id="p1">${esc(b.previously.text)}</p></section>`))
     files['EPUB/previously.smil'] = strToU8(smil('previously.xhtml', [{ id: 'p1', audio: 'audio/previously.mp3', start: 0, end: b.previously.seconds }]))
@@ -85,7 +90,7 @@ ${b.reader ? `<meta property="media:narrator">${esc(b.reader)}</meta>` : ''}
 <meta property="schema:accessibilityFeature">readingOrder</meta>
 <meta property="schema:accessibilityFeature">structuralNavigation</meta>
 <meta property="schema:accessibilityHazard">none</meta>
-<meta property="schema:accessibilitySummary">Full text with recorded narration, synchronised by sentence.</meta>
+<meta property="schema:accessibilitySummary">Full text with recorded narration, synchronised by sentence.${notes ? ' The notes written by AI are text only.' : ''}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
@@ -93,10 +98,11 @@ ${b.reader ? `<meta property="media:narrator">${esc(b.reader)}</meta>` : ''}
 <item id="page-overlay" href="page.smil" media-type="application/smil+xml"/>
 <item id="page-audio" href="audio/page.mp3" media-type="audio/mpeg"/>
 <item id="about" href="about.xhtml" media-type="application/xhtml+xml"/>
+${notes ? '<item id="notes" href="notes.xhtml" media-type="application/xhtml+xml"/>' : ''}
 <item id="css" href="style.css" media-type="text/css"/>
 ${b.previously ? '<item id="previously" href="previously.xhtml" media-type="application/xhtml+xml" media-overlay="previously-overlay"/><item id="previously-overlay" href="previously.smil" media-type="application/smil+xml"/><item id="previously-audio" href="audio/previously.mp3" media-type="audio/mpeg"/>' : ''}
 </manifest>
-<spine>${b.previously ? '<itemref idref="previously"/>' : ''}<itemref idref="page"/><itemref idref="about"/></spine>
+<spine>${b.previously ? '<itemref idref="previously"/>' : ''}<itemref idref="page"/>${notes ? '<itemref idref="notes"/>' : ''}<itemref idref="about"/></spine>
 </package>`)
   return zipSync(files) as Uint8Array<ArrayBuffer>
 }

@@ -218,6 +218,11 @@ dialog h2 { font-size: 1.375rem; }
 .table th, .table td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .scroll { overflow-x: auto; }
 
+.ainotes { min-width: 0; margin: 0; padding: var(--s4) 0 0; border: 0; border-top: 1px solid var(--line); }
+.ainotes legend { float: left; width: 100%; }
+.ainotes legend + * { clear: both; }
+.ainotes .foot { justify-content: space-between; align-items: center; }
+
 /* ---- The listener's side: no page at all ---- */
 html:has(.listen) { --ink: #fafafa; --ink-soft: #c9ced6; --line: #5d6470; --focus: #ffe000; --page: #000; --page-edge: #22262d; --mark: #ff8a7a; }
 .listen { max-width: 46rem; margin-inline: auto; padding: var(--s5) clamp(16px, 5vw, 32px) var(--s8); display: grid; gap: var(--s6); }
@@ -231,6 +236,14 @@ html:has(.listen) { --ink: #fafafa; --ink-soft: #c9ced6; --line: #5d6470; --focu
 .controls .play svg { width: 40px; height: 40px; }
 .now { font: 400 clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem)/1.9 var(--book); min-height: 5.7em; }
 .range { width: 100%; height: 44px; accent-color: #fafafa; cursor: pointer; }
+.notes { display: grid; gap: var(--s3); }
+.notes h2, .notes h3 { font-weight: 600; }
+.notes h3 { margin-top: var(--s3); }
+.notes [lang] { font-family: var(--book); font-size: 1.3rem; line-height: 1.7; }
+.notes dl { display: grid; gap: var(--s4); }
+.notes dt { font-weight: 600; }
+.notes dd { margin: 0; }
+.notes a { display: inline-block; padding-block: 4px; overflow-wrap: anywhere; }
 .listen select, .listen .input, html:has(.listen) option { background-color: #000; border-color: #8a94a3; }
 html:has(.listen) select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fafafa' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E"); }
 .listen .choice input { accent-color: #fafafa; }

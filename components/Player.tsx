@@ -3,17 +3,17 @@ import { tag } from '@/lib/languages'
 import { ChevronLeft, ChevronRight, Download, Pause, Play, Volume2 } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { TimelineItem } from '@/lib/db'
+import type { TimelineItem, WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
 import { useT } from './client'
 import { VoiceNote } from './VoiceNote'
 
-type Part = 'title' | 'repairs' | 'previously' | 'recap' | 'page'
+type Part = 'title' | 'repairs' | 'previously' | 'recap' | 'picture' | 'page'
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
 
 export function Player(p: {
   id: string; ui: string; title: string; book: string; author: string; reader: string; synthetic: boolean; language: Lang; seconds: number; repaired: number; timeline: TimelineItem[]
-  spoken: { title: boolean; repairs: boolean; previously: boolean }; previously: string | null; next: string | null; previous: string | null
+  spoken: { title: boolean; repairs: boolean; previously: boolean; picture: boolean }; picture: string | null; words: WordNote[]; previously: string | null; next: string | null; previous: string | null
 }) {
   const t = useT(), lang = tag(p.language)
   const audio = useRef<HTMLAudioElement>(null), helper = useRef<HTMLAudioElement>(null), box = useRef<HTMLElement>(null)
@@ -60,6 +60,7 @@ export function Player(p: {
     ...(announce && p.spoken.title ? ['title' as const] : []),
     ...(announce && p.spoken.repairs ? ['repairs' as const] : []),
     ...(p.spoken.previously ? ['previously' as const, 'recap' as const] : []),
+    ...(announce && p.spoken.picture ? ['picture' as const] : []),
     'page',
   ], [announce, p.spoken])
 
@@ -160,9 +161,18 @@ export function Player(p: {
 
       {words && (
         <div className="now" lang={lang}>
-          {part === 'recap' || part === 'previously' ? <p>{p.previously}</p> : <p>{now.text}</p>}
+          {part === 'recap' || part === 'previously' ? <p>{p.previously}</p> : part === 'picture' ? <p>{p.picture}</p> : <p>{now.text}</p>}
           {part === 'page' && now.repaired && <p className="by" lang={tag(p.ui)} style={{ font: '400 1rem/1.5 var(--ui)' }}>{t('listen.repairedHere')}</p>}
         </div>
+      )}
+
+      {(p.picture || p.words.length > 0) && (
+        <section className="notes" aria-labelledby="notes">
+          <h2 id="notes">{t('notes.title')}</h2>
+          <p className="by">{t('notes.ai')}</p>
+          {p.picture && <><h3>{t('notes.picture')}</h3><p lang={lang}>{p.picture}</p></>}
+          {p.words.length > 0 && <><h3>{t('notes.words')}</h3><dl>{p.words.map((w) => <div key={w.word}><dt lang={lang}>{w.word}</dt><dd><span lang={lang}>{w.meaning}</span>{w.source && <> <a href={w.source} rel="noreferrer">{t('book.source')}: {new URL(w.source).hostname}</a></>}</dd></div>)}</dl></>}
+        </section>
       )}
 
       <section className="stack" aria-label={t('listen.settings')}>

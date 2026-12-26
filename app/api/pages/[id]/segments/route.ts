@@ -3,7 +3,8 @@ import { currentClips } from '@/lib/book'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
 import { keepRecording, newKey } from '@/lib/files'
-import { meterFor } from '@/lib/limits'
+import { meterFor, spare } from '@/lib/limits'
+import { findWords } from '@/lib/notes'
 import { ownPage } from '@/lib/pages'
 import { applyReading, saveReading } from '@/lib/reading'
 import { recordings } from '@/lib/recordings'
@@ -11,7 +12,7 @@ import { route, wavFrom } from '@/lib/route'
 import { transcribe } from '@/lib/sarvam'
 import { view } from '@/lib/view'
 
-export const maxDuration = 60
+export const maxDuration = 120 // the reply takes about a second; the hard words are looked up after it
 
 /** One stretch of reading, sent after a pause. The client's ID makes a retry return the first answer. */
 export const POST = route(async (req, { id }) => {
@@ -50,6 +51,9 @@ export const POST = route(async (req, { id }) => {
   const [kept, done] = await Promise.allSettled([stored, listened])
   if (kept.status === 'rejected') throw kept.reason
   if (done.status === 'rejected') throw done.reason
+  if (!page.words_at && !done.value.result.offPage) after(async () => {
+    if (await spare(reader)) await findWords(page, sentences, meterFor(reader))
+  })
   const segment = kept.value[0].id as string, { heard, result } = done.value
 
   if (result.offPage && only) {
