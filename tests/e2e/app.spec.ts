@@ -202,6 +202,69 @@ test('a photo becomes text that can be corrected', async ({ page }) => {
   await expect(page.locator('.sheet')).toContainText('कितना सुंदर प्रभात')
 })
 
+// Two synthetic pages, made for this test: the same words, with and without a drawing.
+for (const picture of [true, false]) test(`a photographed page ${picture ? 'with a drawing is described' : 'of text alone gets no description'}`, async ({ page }) => {
+  test.setTimeout(240_000)
+  const errors = faults(page)
+  await fakeMic(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use a page from your own book' }).click()
+  await page.locator('input[type=file]').setInputFiles(`tests/fixtures/${picture ? 'picture' : 'text'}-page.jpg`)
+  await page.getByLabel('I wrote it').check()
+  await page.getByRole('button', { name: 'Add this page' }).click()
+  await expect(page.getByRole('textbox', { name: 'Sentence 3', exact: true })).toHaveValue(/बच्चे रोज़/, { timeout: 60_000 })
+  // What the scan made of the drawing or the page number is taken out, as a reader would.
+  const text = ['नदी के किनारे एक छोटा सा गाँव था।', 'गाँव के बीच में पुराना बरगद का पेड़ था।', 'उसकी छाया में बच्चे रोज़ खेलते थे।', 'एक दिन चौपाल पर मुखिया ने सबको बुलाया।', 'उन्होंने कहा कि इस पेड़ की देखभाल हम सब करेंगे।', 'बच्चों ने हर शाम उसे पानी देने का वचन दिया।']
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await page.waitForURL(/\/read\//)
+  await say(page, await reading(text, 'hi-IN'))
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  const finished = page.getByText('Every word matches the page.')
+  await expect(finished.or(page.locator('.card'))).toBeVisible({ timeout: 60_000 })
+  for (let left = await page.locator('.mk').count(); left > 0; left--) {
+    await page.getByRole('button', { name: 'I read it right' }).click()
+    await expect(page.locator('.mk')).toHaveCount(left - 1)
+  }
+  await page.getByRole('link', { name: 'Publish without a recap' }).click()
+
+  const described = page.getByRole('textbox', { name: 'Picture on this page', exact: true })
+  await expect(page.getByLabel('Title of this page')).not.toHaveValue('', { timeout: 20_000 })
+  await expect(described).toHaveCount(picture ? 1 : 0)
+  await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeEnabled() // while words are still being looked up
+  await expect(page.getByText('Looking up hard words')).toHaveCount(0, { timeout: 100_000 })
+  await axe(page)
+  if (picture) {
+    await expect(described).toHaveValue(/पेड़/)
+    await described.fill('एक बड़ा पेड़ और उसके नीचे दो बच्चे।')
+  }
+  const words = await page.getByLabel(/^Meaning of /).count()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Someone can listen to it now.' })).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('link', { name: 'Listen as they will' }).click()
+  await expect(page.getByText('Sentence 1 of 6')).toBeVisible()
+  await axe(page)
+  await expect(page.getByRole('heading', { name: 'Picture on this page' })).toHaveCount(picture ? 1 : 0)
+  await expect(page.locator('.notes dt')).toHaveCount(words)
+  await expect(page.getByText('Written by AI. It can be wrong.')).toHaveCount(picture || words ? 1 : 0)
+  expect((await page.request.get(`/api${new URL(page.url()).pathname}/audio?part=picture`)).status()).toBe(picture ? 200 : 404)
+  if (picture) await expect(page.locator('.notes')).toContainText('एक बड़ा पेड़ और उसके नीचे दो बच्चे।')
+  if (picture) {
+    await page.getByLabel('Show the words').check()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await expect(page.locator('.now')).toContainText('उसके नीचे दो बच्चे', { timeout: 30_000 }) // spoken before the page
+    await expect(page.locator('.now')).toContainText('नदी के किनारे', { timeout: 30_000 })
+  }
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `sideways scrolling at ${width}`).toBeLessThanOrEqual(0)
+  }
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Delete this page/ }).click()
+  await page.getByRole('button', { name: 'Delete this page', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Your pages' })).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('someone else’s page cannot be opened, changed or heard', async ({ page, browser }) => {
   await openPage(page)
   const id = page.url().split('/').at(-1)!

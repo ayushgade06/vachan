@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { db } from '../lib/db.ts'
-import { meterFor } from '../lib/limits.ts'
+import { meterFor, spare } from '../lib/limits.ts'
+import { findWords } from '../lib/notes.ts'
 
 process.env.DAILY_READER_PAISE = '5'
 test('ten calls at once cannot spend more than the limit, and failed calls cost nothing', async () => {
@@ -14,4 +15,19 @@ test('ten calls at once cannot spend more than the limit, and failed calls cost 
     assert.equal(ran, 5)
     assert.equal(all.filter((r) => r.status === 'rejected' && r.reason.code === 'limit').length, 5)
   } finally { await db()`delete from usage where reader_id = ${reader}` }
+})
+
+test('an agent that fails leaves an empty list, is not asked again, and extras stop at half the limit', async () => {
+  const reader = `test-${crypto.randomUUID()}`, sql = db()
+  const [page] = await sql`insert into pages (reader_id, language, rights_basis, status) values (${reader}, 'hi-IN', 'own-work', 'reading') returning *`
+  try {
+    let asked = 0
+    const down = async () => { asked++; throw new Error('down') }
+    for (let i = 0; i < 2; i++) await findWords(page as never, [], down as never)
+    assert.equal(asked, 1)
+    assert.deepEqual((await sql`select words from pages where id = ${page.id}`)[0].words, [])
+    assert.equal(await spare(reader), true)
+    await meterFor(reader)('test', 3, async () => {})
+    assert.equal(await spare(reader), false)
+  } finally { await sql`delete from pages where id = ${page.id}`; await sql`delete from usage where reader_id = ${reader}` }
 })
