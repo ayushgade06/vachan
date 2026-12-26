@@ -4,7 +4,9 @@
 
 **Built:** M1 to M10 of the plan, and the parts of M0, M11 and M12 that do not need a person. Live at https://vachan-gamma.vercel.app.
 
-**Not built:** live transcription while speaking (F17), word meanings (F18), accounts (F19). All were optional in the plan.
+**Not built:** live transcription while speaking (F17), accounts (F19). Both were optional in the plan.
+
+**Added later the same day, not yet deployed when this was written:** picture descriptions, and word meanings (F18).
 
 ### Changes from the plan
 
@@ -18,6 +20,10 @@
 | Recordings go to the database first, then to file storage | File storage took 2 to 4 seconds per write, and the reader was waiting for it. Median reply fell from 3.3 s to 0.95 s |
 | Red darkened from #D1332E to #C4281F | Contrast |
 | Marathi sample is by Lakshmibai Tilak | *Shyamchi Aai* is not on Wikisource |
+| Word notes use Managed Agents, and we do not call it Cowork | Sarvam's documentation treats them as two things: "Agents you made in the Cowork app are not managed agents." Managed Agents is the one with an API |
+| The agent is found by name | No id to configure, and no new secret |
+| An agent call is booked at ₹2 | An estimate. One page used 45,000 to 100,000 input tokens, roughly half of them cached, and 1,500 to 4,500 output tokens: about ₹0.4 to ₹1.5. We found no price for the web search, and Sarvam's API did not report the cost of a session |
+| Word notes are not spoken | Hearing five definitions before a page would be in the way |
 | Icons from lucide | One small, consistent set |
 | No note button on the sample book | A computer voice read it, so nobody would hear the note |
 
@@ -33,6 +39,7 @@
 
 ### Known problems
 
+- Word notes can be wrong. The reader has to check them.
 - Marathi gets 6.7 false marks per 100 correct words. The goal was 3.
 - Older spellings in the Telugu, Malayalam and Punjabi samples get many marks.
 - The kind of mark is often wrong: a changed word may be called a scanning mistake.

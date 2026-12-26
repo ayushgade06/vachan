@@ -15,9 +15,10 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `POST /api/mismatches/:id/resolve` | owner | `keep`, `page_error` with the right text, or `repair` |
 | `GET`, `DELETE /api/voice`, `POST /api/voice/consent` | reader | Ask for the words to say, give consent, delete the copy |
 | `/api/pages/:id/recap` | owner | Record, hear or remove the recap |
-| `GET`, `POST /api/pages/:id/publish` | owner | A suggested title; build and publish the book. Refused while marks are open |
-| `GET /api/listen/:publicId` | anyone with the link | Title, sentences, times |
-| `GET /api/listen/:publicId/audio` | anyone with the link | The recording, with byte ranges. `?part=` gives the title, notice or recap |
+| `GET /api/pages/:id/notes` | owner | What AI wrote about the page: `{picture, words, looking}`. `looking` means word notes may still arrive |
+| `GET`, `POST /api/pages/:id/publish` | owner | A suggested title; build and publish the book, with the `picture` and `words` the reader kept. Refused while marks are open |
+| `GET /api/listen/:publicId` | anyone with the link | Title, sentences, times, notes |
+| `GET /api/listen/:publicId/audio` | anyone with the link | The recording, with byte ranges. `?part=` gives the title, notice, picture or recap |
 | `GET /api/listen/:publicId/epub` | anyone with the link | The EPUB 3 file |
 | `POST /api/listen/:publicId/notes` | anyone with the link | Leave a spoken note |
 | `/api/notes/:id` | owner | Hear or delete a note |

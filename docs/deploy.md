@@ -10,6 +10,7 @@ npx vercel env add DATABASE_URL production --sensitive
 npx vercel env add COOKIE_SECRET production --sensitive     # openssl rand -hex 32
 npx vercel env add CRON_SECRET production --sensitive       # openssl rand -hex 32
 npm run migrate                                             # creates the tables; safe to run again
+npm run agent                                               # creates or updates the word-notes agent; safe to run again
 node --env-file=.env --env-file-if-exists=.env.local scripts/make-sample.ts   # the finished sample
 npx vercel deploy --prod
 ```

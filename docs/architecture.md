@@ -32,6 +32,19 @@ A copied voice needs consent every time it is made: the reader says a sentence o
 
 `lib/book.ts` cuts each sentence from the original recordings by word times, evens out loudness, joins them with short pauses and encodes a 64 kbit/s MP3 with ffmpeg. `lib/epub.ts` writes an EPUB 3 with one SMIL entry per sentence, so a reading app can highlight along with the voice. Repaired sentences are labelled on the listener page, in the spoken notice and inside the book.
 
+## Notes for the listener
+
+Two things a listener cannot do alone: see a picture, and look up a word. Both notes are written by AI, and `lib/notes.ts` holds the rules for them.
+
+- **Picture.** When Document AI has read a photo, Gemma 4 on Token Factory is asked once whether the page has a picture. No picture, no note. PDF files are skipped, because the model takes only images.
+- **Hard words.** After the first stretch of reading, an agent on Sarvam Managed Agents gets the page text. It can search Wikipedia and Wiktionary and has no other tool. Our code then keeps a note only if its words stand on the page, whole and in order, and keeps a source only if the agent's own search returned that address. This shows that the word and the source are real, not that the meaning is right.
+
+Both run after the reader has the answer (`after` in Next.js), so reading does not wait. The agent gets 75 seconds. If it is slow or fails, the page is published without word notes. Word notes also stop once half of a day's spending limit is used, so that the rest is left for reading.
+
+The reader can correct or remove each note on the publish screen. The server accepts word notes only if it stored them itself: the browser can change a meaning, but cannot add a word or a source. The picture is spoken by Bulbul before the page starts. Word notes are text, on the listener page and in a chapter of the EPUB.
+
+The agent is code: `lib/word-agent.ts` holds its instructions and settings, and `npm run agent` creates or updates it. The app finds it by name, so there is no id to configure.
+
 ## Data
 
 `lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`.

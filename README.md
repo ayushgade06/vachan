@@ -20,6 +20,8 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 4. **Say it back.** The page is hidden and you retell it from memory. Your retelling opens the next page for the listener.
 5. **Give it away.** Out comes a talking book: a link that works by ear and keyboard alone, and an EPUB 3 file with the voice synchronised to the text.
 
+If the photo has a picture, a computer describes it for the listener. An agent also explains up to five hard words on the page. You can correct or remove both before you publish, and both are marked as written by AI.
+
 ## What is new here
 
 **Two witnesses.** Text-to-speech would read a scanning mistake aloud. A plain recording would keep a slip of the tongue. Vachan compares the two and asks which one is likely wrong. The page text never changes unless the reader says so.
@@ -39,6 +41,8 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 | Voice cloning | Repairs a sentence in the reader's voice | [lib/repair.ts](lib/repair.ts) |
 | Bulbul | Speaks titles, notices and help to the listener | [lib/publish.ts](lib/publish.ts), [scripts/make-help.ts](scripts/make-help.ts) |
 | Dictate | Cleans up the spoken recap | [app/api/pages/[id]/recap/route.ts](app/api/pages/%5Bid%5D/recap/route.ts) |
+| Token Factory (Gemma 4) | Says whether a photographed page has a picture, and describes it | [lib/notes.ts](lib/notes.ts) |
+| Managed Agents | Finds hard words, looks them up on Wikipedia and Wiktionary, and explains them | [lib/word-agent.ts](lib/word-agent.ts), [scripts/agent.ts](scripts/agent.ts) |
 | Mayura | Translates a listener's note for the reader | [app/api/listen/[publicId]/notes/route.ts](app/api/listen/%5BpublicId%5D/notes/route.ts) |
 
 All calls go through [lib/sarvam.ts](lib/sarvam.ts), on the server only.
@@ -72,12 +76,13 @@ You need Node 22.18 or later, a [Sarvam key](https://indus.sarvam.ai/key-managem
 npm install
 cp .env.example .env     # fill it in; every line is explained there
 npm run migrate
+npm run agent            # puts the word-notes agent in your Sarvam account
 npm run dev              # http://localhost:3000
 ```
 
 ```sh
 npm test                 # logic: matching, cutting, book, consent
-npm run test:db          # the spending limit, under parallel calls
+npm run test:db          # the spending limit, and what happens when the agent fails
 npx playwright install chromium && npm run test:e2e    # whole journeys in a browser
 ```
 
@@ -87,11 +92,12 @@ Built with Next.js 16, React 19, TypeScript, Postgres (Neon), Vercel Blob and ff
 
 ## Privacy
 
-There are no accounts. A signed cookie marks which pages are yours. Recordings are private until you publish, and deleting a page deletes its files and its link. Copied voices go at publication or after 24 hours; unfinished pages after 30 days. Audio, photos and text are sent to Sarvam for processing.
+There are no accounts. A signed cookie marks which pages are yours. Recordings are private until you publish, and deleting a page deletes its files and its link. Copied voices go at publication or after 24 hours; unfinished pages after 30 days. Audio, photos and text are sent to Sarvam for processing. The agent looks words up on the web; its conversation is deleted after each page.
 
 ## Limits
 
 - It does not catch every mistake. Numbers written as digits and words in another script are not checked.
+- Picture descriptions and word notes can be wrong. In a trial, an Odia lamp was explained as a stool. That is why the reader sees them first.
 - All tests so far used recordings and computer voices. No person has yet read a full page in the finished app, and no blind listener or screen reader user has tried it.
 - Each visitor can use about ₹15 of processing a day, and the whole site ₹150. The finished sample always plays.
 - One page at a time, about 6,000 characters. Photos up to 4 MB.
