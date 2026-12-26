@@ -34,7 +34,7 @@ export const publicId = () => Buffer.from(crypto.getRandomValues(new Uint8Array(
 
 /** Reads an uploaded WAV and refuses anything that is not one, or is too long. */
 export async function wavFrom(form: FormData, max: number) {
-  const { readWav, seconds } = await import('./wav.ts')
+  const { level, readWav, seconds } = await import('./wav.ts')
   const f = form.get('audio')
   if (!(f instanceof File)) throw new ApiError(400, 'audio', 'No recording was sent.')
   if (f.size > 4_300_000) throw new ApiError(413, 'too_large', 'That recording is too long. Read a shorter part.')
@@ -43,6 +43,8 @@ export async function wavFrom(form: FormData, max: number) {
     const pcm = readWav(bytes)
     const secs = seconds(pcm)
     if (secs < 0.2 || secs > max) throw new ApiError(400, 'audio', `A recording must be between a moment and ${max} seconds long.`)
+    // Recognition invents a word when it is given silence. The quietest of 163 real recordings measured 39; a muted microphone is near 0.
+    if (level(pcm) < 20) throw new ApiError(422, 'silent', 'Nothing was heard. Check your microphone and try again.')
     return { bytes, pcm, secs }
   } catch (e) {
     if (e instanceof ApiError) throw e

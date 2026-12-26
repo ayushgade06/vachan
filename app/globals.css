@@ -158,8 +158,9 @@ textarea.input { field-sizing: content; min-height: 3.2em; resize: vertical; lin
 .s.focus .w { color: var(--ink); }
 .s.pick { cursor: pointer; }
 @media (hover: hover) { .s.pick:hover { background: var(--page-edge); } }
-.s-btn { position: absolute; opacity: 0; pointer-events: none; font: 600 var(--small)/1.3 var(--ui); }
-.s-btn:focus { position: relative; opacity: 1; pointer-events: auto; background: var(--ink); color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; margin-inline: 6px; vertical-align: middle; }
+/* One pixel until focused: at its full width it hung off the right edge and made phones zoom out. */
+.s-btn { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; opacity: 0; pointer-events: none; font: 600 var(--small)/1.3 var(--ui); }
+.s-btn:focus { position: relative; width: auto; height: auto; opacity: 1; pointer-events: auto; background: var(--ink); color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; margin-inline: 6px; vertical-align: middle; }
 .note { display: none; }
 .card { position: fixed; z-index: 10; inset: auto 0 0 0; max-height: 82dvh; overflow: auto; background: #fff; border-top: 3px solid var(--mark); padding: var(--s4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); display: grid; gap: var(--s3); box-shadow: 0 -18px 40px -20px rgb(20 33 61 / 0.45); animation: rise 180ms var(--ease); }
 .card.plain { border-color: var(--ink); }

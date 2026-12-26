@@ -2,7 +2,7 @@ import { after } from 'next/server'
 import { currentClips } from '@/lib/book'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
-import { newKey, remove, store } from '@/lib/files'
+import { keepRecording, newKey } from '@/lib/files'
 import { meterFor } from '@/lib/limits'
 import { ownPage } from '@/lib/pages'
 import { applyReading, saveReading } from '@/lib/reading'
@@ -15,7 +15,10 @@ export const maxDuration = 60
 
 /** One stretch of reading, sent after a pause. The client's ID makes a retry return the first answer. */
 export const POST = route(async (req, { id }) => {
+  const t0 = performance.now(), took: string[] = []
+  const mark = (name: string, from = t0) => { took.push(`${name};dur=${Math.round(performance.now() - from)}`) }
   const form = await req.formData()
+  mark('body')
   const clientId = String(form.get('clientId') ?? ''), sequence = Number(form.get('sequence'))
   const only = form.get('sentenceId') ? String(form.get('sentenceId')) : undefined
   if (!/^[0-9a-f-]{36}$/.test(clientId) || !Number.isInteger(sequence) || sequence < 0) throw new ApiError(400, 'segment', 'The recording was sent without its number.')
@@ -23,6 +26,7 @@ export const POST = route(async (req, { id }) => {
   const [full, { bytes, secs }, [known]] = await Promise.all([
     ownPage(id), wavFrom(form, 29), sql`select id, audio_key, status, result from segments where page_id = ${id} and client_id = ${clientId}`,
   ])
+  mark('page')
   const { page, sentences, takes, reader } = full
   if (known?.status === 'done') return Response.json({ ...known.result, page: view(full) })
   if (page.status !== 'reading') throw new ApiError(409, 'state', 'This page is not open for reading.')
@@ -31,22 +35,25 @@ export const POST = route(async (req, { id }) => {
 
   // Store and listen at the same time. The recording is kept even if recognition fails.
   const key: string = known?.audio_key ?? newKey('segments', 'wav')
-  const stored = Promise.all([
-    store(key, bytes, 'audio/wav'),
-    known ? [known] : sql`insert into segments (page_id, client_id, sequence, audio_key, seconds) values (${id}, ${clientId}, ${sequence}, ${key}, ${secs}) returning id`,
-  ])
+  // Promise.resolve matters: a Neon query runs again for every `then`, and this one is awaited in three places.
+  const stored = known ? Promise.resolve([known]) : Promise.resolve(sql`insert into segments (page_id, client_id, sequence, audio_key, seconds, audio)
+    values (${id}, ${clientId}, ${sequence}, ${key}, ${secs}, decode(${Buffer.from(bytes).toString('base64')}, 'base64')) returning id`)
+  if (!known) after(() => stored.then(() => keepRecording(key, bytes)).catch((e) => console.error('Recording not moved yet:', (e as Error).name)))
   const listened = (async () => {
     const heard = await transcribe(bytes, secs, page.language, meterFor(reader))
-    return { heard, result: await applyReading(sentences, page.cursor, heard, key, page.language, meterFor(reader), only) }
+    mark('heard')
+    const result = await applyReading(sentences, page.cursor, heard, key, page.language, meterFor(reader), only)
+    mark('judged')
+    return { heard, result }
   })()
+  void stored.then(() => mark('stored'), () => {})
   const [kept, done] = await Promise.allSettled([stored, listened])
   if (kept.status === 'rejected') throw kept.reason
   if (done.status === 'rejected') throw done.reason
-  const segment = kept.value[1][0].id as string, { heard, result } = done.value
+  const segment = kept.value[0].id as string, { heard, result } = done.value
 
   if (result.offPage && only) {
     await sql`delete from segments where id = ${segment}`
-    after(() => remove([key]))
     throw new ApiError(422, 'off_page', 'That did not sound like this sentence. Try reading it once more.')
   }
   await sql`update segments set words = ${JSON.stringify(heard)}::jsonb where id = ${segment}`
@@ -60,5 +67,7 @@ export const POST = route(async (req, { id }) => {
     // Only for the ink. Words without a time are filled in on screen, and never stored with an invented one.
     ink: result.readings.flatMap((r) => r.reading.map((w, i) => (w?.key === key && w.s != null && w.e != null ? { sentenceId: r.sentence_id, word: i, s: w.s, e: w.e } : null))).filter(Boolean),
   }
-  return Response.json({ ...reply, page: view(await saveReading(id, result, segment, reply, only)) })
+  const saved = await saveReading(id, result, segment, reply, only)
+  mark('saved')
+  return Response.json({ ...reply, page: view(saved) }, { headers: { 'Server-Timing': took.join(', ') } }) // milliseconds since the request arrived
 })

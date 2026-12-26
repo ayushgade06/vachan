@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
+try { process.loadEnvFile('.env') } catch { /* the voices may already be cached */ }
+
 /** BASE_URL points the same tests at the live site. Without it they run against a local server. */
 const baseURL = process.env.BASE_URL ?? 'http://localhost:3111'
 export default defineConfig({

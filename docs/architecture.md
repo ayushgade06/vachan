@@ -20,7 +20,7 @@ flowchart LR
 
 1. `public/recorder.js` hands over 20 ms frames of microphone sound. `lib/cutter.ts` cuts them at pauses of 0.45 s, or at the quietest moment before 20 s.
 2. Each stretch is posted to `/api/pages/:id/segments` with an id made in the browser. If the connection drops, the browser keeps the stretch and sends it again under the same id. The server answers a repeated id with its first result, so nothing is counted twice.
-3. The server stores the recording and transcribes it at the same time. The recording is kept even if transcription fails.
+3. The server saves the recording and transcribes it at the same time. File storage takes over two seconds to write to, so the recording goes into the database first and moves to storage after the reader has the answer (`keepRecording` in `lib/files.ts`). It is kept even if transcription fails.
 4. `lib/align.ts` matches the heard words to the page, starting at the reader's place. It handles restarts, repeats, jumps and joined or split words. Spelling variants that sound the same are folded together in `lib/text.ts`.
 5. Where page and voice still differ, `lib/verdict.ts` asks Prism which side is likely wrong. The result is a mark. The page text never changes unless the reader chooses it.
 

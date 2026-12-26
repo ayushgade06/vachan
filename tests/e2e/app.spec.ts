@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import samples from '../../lib/samples.json' with { type: 'json' }
 import { displayWords, splitSentences } from '../../lib/text.ts'
+import { silence } from '../../lib/wav.ts'
 import { fakeMic, reading, say } from './voice.ts'
 
 const SAMPLE = '/listen/sample-idgah-hindi'
@@ -40,6 +41,11 @@ test('a page goes from print to a talking book, with every slip found and settle
   await expect(page.locator('.card')).toBeVisible() // the first mark opens once the reader has stopped
   await page.waitForTimeout(2600) // the ink has dried
   await axe(page)
+  for (const width of [320, 360, 390, 412, 430, 768]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `sideways scrolling at ${width}`).toBeLessThanOrEqual(0)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   // Publishing is refused while marks are open, even by typing the address.
   await page.goto(`${page.url()}/publish`)
@@ -64,8 +70,28 @@ test('a page goes from print to a talking book, with every slip found and settle
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Someone can listen to it now.' })).toBeVisible({ timeout: 60_000 })
   await axe(page)
+  const reader = page.url()
   await page.getByRole('link', { name: 'Listen as they will' }).click()
   await expect(page.getByText('Sentence 1 of 8')).toBeVisible()
+
+  // A muted microphone is told so, instead of sending a word that recognition made up.
+  await say(page, silence(6, 24000))
+  await page.getByRole('button', { name: 'Record a note' }).click()
+  await page.waitForTimeout(1500)
+  await page.getByRole('button', { name: 'Stop and send' }).click()
+  await expect(page.getByText('Nothing was heard. Check your microphone and try again.')).toBeVisible()
+
+  // A listener answers in Marathi. The reader sees it in Hindi, the language of the page.
+  await page.getByLabel('Language you will speak').selectOption('mr-IN')
+  await say(page, await reading(['तुमचं वाचन मला खूप आवडलं. पुढचं पान कधी वाचणार?'], 'mr-IN'))
+  await page.getByRole('button', { name: 'Record a note' }).click()
+  await page.waitForTimeout(7000)
+  await page.getByRole('button', { name: 'Stop and send' }).click()
+  await expect(page.getByText('Your note was sent.')).toBeVisible({ timeout: 25_000 })
+  await page.goto(reader)
+  await expect(page.locator('article .book')).toHaveAttribute('lang', 'hi')
+  await expect(page.locator('article .hint')).toContainText('वाचन')
+  await page.goBack()
 
   // Tidy up: deleting the page also ends the public link.
   const link = page.url()
@@ -105,7 +131,8 @@ test('the listener page works by keyboard alone', async ({ page }) => {
   // Every control can be reached with Tab, starting from the top.
   const names: string[] = []
   for (let i = 0; i < 24; i++) { await page.keyboard.press('Tab'); names.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText?.trim() || document.activeElement!.getAttribute('aria-label') || document.activeElement!.tagName)) }
-  for (const n of ['Play', 'Previous sentence', 'Next sentence', 'Slower', 'Faster', 'Hear the controls', 'Record a note', 'Download the book']) expect(names.join('\n')).toContain(n)
+  await expect(page.getByRole('button', { name: 'Record a note' })).toHaveCount(0) // nobody would hear a note on the sample
+  for (const n of ['Play', 'Previous sentence', 'Next sentence', 'Slower', 'Faster', 'Hear the controls', 'Download the book']) expect(names.join('\n')).toContain(n)
   await page.getByLabel('Show the words').check()
   await expect(page.locator('.now')).toContainText('कितना मनोहर')
   await axe(page)

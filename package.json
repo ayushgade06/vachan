@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
     "migrate": "node --env-file=.env --env-file-if-exists=.env.local scripts/migrate.ts",
-    "accuracy": "node --env-file=.env scripts/accuracy.ts"
+    "accuracy": "node --env-file=.env scripts/accuracy.ts",
+    "test:db": "node --env-file=.env --test tests/db.check.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

@@ -181,7 +181,7 @@ export function Player(p: {
           {p.next && <Link className="btn" href={`/listen/${p.next}`}>{t('listen.nextPage')}<ChevronRight aria-hidden /></Link>}
         </nav>
       )}
-      <VoiceNote id={p.id} language={p.language} onOpen={() => audio.current!.pause()} />
+      {!p.synthetic && <VoiceNote id={p.id} language={p.language} onOpen={() => audio.current!.pause()} />}
       <div className="foot" style={{ justifyContent: 'flex-start' }}>
         <a className="btn" href={`/api/listen/${p.id}/epub`}><Download aria-hidden />{t('listen.download')}</a>
         <Link className="btn" href="/">{t('listen.readOne')}</Link>

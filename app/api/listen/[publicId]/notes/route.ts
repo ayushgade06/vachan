@@ -17,6 +17,7 @@ export const maxDuration = 60
 export const POST = route(async (req, { publicId }) => {
   const p = await publication(publicId)
   if (!p) throw new ApiError(404, 'not_found', 'This page is no longer shared.')
+  if (p.synthetic) throw new ApiError(409, 'state', 'A computer voice read this sample, so nobody would hear the note.')
   const listener = await ensureReader()
   const form = await req.formData()
   const lang = form.get('language')

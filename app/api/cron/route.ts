@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { db } from '@/lib/db'
-import { remove } from '@/lib/files'
+import { keepRecording, remove, waiting } from '@/lib/files'
 import { forgetVoice } from '@/lib/repair'
 
 export const maxDuration = 300
@@ -21,5 +21,8 @@ export async function GET(req: Request) {
   await sql`delete from pages where status <> 'published' and created_at < now() - interval '30 days'`
   await sql`delete from usage where created_at < now() - interval '7 days'`
   await remove(files.map((f) => f.k))
+  // Recordings whose move to file storage failed.
+  const left = await sql`select audio_key from segments where audio is not null and created_at < now() - interval '1 hour' limit 200`
+  for (const { audio_key } of left) { const bytes = await waiting(audio_key); if (bytes) await keepRecording(audio_key, bytes).catch(() => {}) }
   return Response.json({ voices: gone.filter((g) => g.status === 'fulfilled').length, failed: gone.filter((g) => g.status === 'rejected').length, files: files.length })
 }

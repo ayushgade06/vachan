@@ -27,7 +27,7 @@ export function VoiceNote({ id, language, onOpen }: { id: string; language: Lang
         <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{Object.entries(LANGUAGES).map(([c, l]) => <option key={c} value={c}>{l.name}</option>)}</select>
       </label>
       {mic.state === 'on'
-        ? <button className="btn solid" style={{ justifySelf: 'start' }} ref={mic.meter} onClick={mic.stop}><Square aria-hidden fill="currentColor" />{t('listen.noteStop')}</button>
+        ? <button className="btn solid rec" style={{ justifySelf: 'start' }} ref={mic.meter} onClick={mic.stop}><Square aria-hidden fill="currentColor" />{t('listen.noteStop')}</button>
         : <button className={`btn${busy ? ' busy' : ''}`} aria-busy={busy} disabled={busy || mic.state === 'asking'} style={{ justifySelf: 'start' }} onClick={() => void record()}><Mic aria-hidden />{t('listen.noteStart')}</button>}
       <p role="status" className={status.bad ? 'problem' : ''}>{status.text}</p>
     </section>

@@ -44,6 +44,10 @@ create table if not exists segments (
   unique (page_id, client_id)
 );
 
+-- File storage takes seconds to write to. A recording waits here until it has been moved there (see keepRecording).
+alter table segments add column if not exists audio bytea;
+create index if not exists segments_audio_key on segments (audio_key);
+
 -- A take is one version of a sentence's audio. The first reading is kept, so a repair can be compared.
 create table if not exists takes (
   id uuid primary key default gen_random_uuid(),
