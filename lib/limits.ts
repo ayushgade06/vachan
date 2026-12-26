@@ -30,9 +30,9 @@ export const meterFor = (reader: string): Meter => async (service, paise, call) 
   }
 }
 
-/** Extras may use the first half of a day's money. The rest is kept for reading and publishing. */
+/** Extras may use the first third of a day's money. The rest is kept for reading and publishing. */
 export async function spare(reader: string): Promise<boolean> {
   const [u] = await db()`select coalesce(sum(paise), 0)::int as everyone, coalesce(sum(paise) filter (where reader_id = ${reader}), 0)::int as mine
     from usage where created_at > now() - interval '1 day'`
-  return u.everyone < total() / 2 && u.mine < perReader() / 2
+  return u.everyone < total() / 3 && u.mine < perReader() / 2
 }

@@ -22,7 +22,7 @@
 | Marathi sample is by Lakshmibai Tilak | *Shyamchi Aai* is not on Wikisource |
 | Word notes use Managed Agents, and we do not call it Cowork | Sarvam's documentation treats them as two things: "Agents you made in the Cowork app are not managed agents." Managed Agents is the one with an API |
 | The agent is found by name | No id to configure, and no new secret |
-| An agent call is booked at ₹2 | An estimate. One page used 45,000 to 100,000 input tokens, roughly half of them cached, and 1,500 to 4,500 output tokens: about ₹0.4 to ₹1.5. We found no price for the web search, and Sarvam's API did not report the cost of a session |
+| An agent call is booked at ₹5 | We first booked ₹2, from the token count alone. On 26 December, Sarvam's usage page showed ₹150.62 for Managed Agents with 83 web searches, against ₹40 in our log for the 20 calls the app had booked; part of the difference was development runs outside the app. Over the last 8 calls the credit balance fell by about ₹4 to ₹5 for each. Extras (word notes and helper calls) now also stop at a third of the day's limit, not half |
 | Word notes are not spoken | Hearing five definitions before a page would be in the way |
 | The voice helper talks to Sarvam's socket directly | Sarvam's web SDK brings 28 packages meant for desktop programs, one with a known security problem. The message format is small, and our own microphone code was already tested |
 | A call is booked at ₹7, the price of its longest length | ₹3.50 for each started minute, two minutes at most. Most calls cost less |

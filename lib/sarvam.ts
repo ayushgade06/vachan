@@ -186,7 +186,7 @@ export const agents = <T>(path: string, body?: unknown, method = body === undefi
 type Turn = { status: string; structuredOutput?: unknown; output?: { parts?: { toolName?: string; output?: { results?: { url?: string }[] } }[] }[] }
 /** One question to one of our agents. It gives up after `seconds`, and the conversation is deleted either way. `found` lists the pages its searches returned. */
 export async function askAgent(name: string, text: string, seconds: number, meter = free): Promise<{ output: unknown; found: string[] }> {
-  const turn = await run(meter, 'agent', 200, async () => {
+  const turn = await run(meter, 'agent', 500, async () => {
     const agent = (await agents<{ data: { id: string; name: string }[] }>('/v2/agents?limit=100')).data.find((a) => a.name === name)
     if (!agent) throw { statusCode: 404, body: { error: { message: `The agent ${name} is not deployed. Run npm run agent.` } } }
     const { id } = await agents<{ id: string }>('/v1/conversations', { agentId: agent.id })

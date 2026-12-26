@@ -39,7 +39,7 @@ Two things a listener cannot do alone: see a picture, and look up a word. Both n
 - **Picture.** When Document AI has read a photo, Gemma 4 on Token Factory is asked once whether the page has a picture. No picture, no note. PDF files are skipped, because the model takes only images.
 - **Hard words.** After the first stretch of reading, an agent on Sarvam Managed Agents gets the page text. It can search Wikipedia and Wiktionary and has no other tool. Our code then keeps a note only if its words stand on the page, whole and in order, and keeps a source only if the agent's own search returned that address. This shows that the word and the source are real, not that the meaning is right.
 
-Both run after the reader has the answer (`after` in Next.js), so reading does not wait. The agent gets 75 seconds. If it is slow or fails, the page is published without word notes. Word notes also stop once half of a day's spending limit is used, so that the rest is left for reading.
+Both run after the reader has the answer (`after` in Next.js), so reading does not wait. The agent gets 75 seconds. If it is slow or fails, the page is published without word notes. Word notes also stop once a third of a day's spending limit is used, so that the rest is left for reading.
 
 The reader can correct or remove each note on the publish screen. The server accepts word notes only if it stored them itself: the browser can change a meaning, but cannot add a word or a source. The picture is spoken by Bulbul before the page starts. Word notes are text, on the listener page and in a chapter of the EPUB.
 
