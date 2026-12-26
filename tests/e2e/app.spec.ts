@@ -139,6 +139,46 @@ test('the listener page works by keyboard alone', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('a listener asks the page helper out loud', async ({ page }) => {
+  // Sarvam's side is played by the test, so this costs nothing. A real call is described in docs/testing.md.
+  const errors = faults(page), sent: { type: string; audio_base64?: string; agent_variables?: { page_text: string }; event_id?: number }[] = []
+  const tone = Buffer.from(Int16Array.from({ length: 8000 }, (_, i) => 6000 * Math.sin(i / 5)).buffer).toString('base64')
+  await fakeMic(page)
+  await page.route('**/talk', (r) => r.fulfill({ json: { url: 'wss://apps.sarvam.ai/test', start: { initial_language_name: 'Hindi', agent_variables: { page_text: 'ईद' } } } }))
+  await page.routeWebSocket('wss://apps.sarvam.ai/test', (ws) => ws.onMessage((raw) => {
+    const m = JSON.parse(String(raw)); sent.push(m)
+    if (m.type !== 'client.action.interaction_start') return
+    ws.send(JSON.stringify({ type: 'server.action.interaction_connected' }))
+    ws.send(JSON.stringify({ type: 'server.system.ping', event_id: 7 }))
+    ws.send(JSON.stringify({ type: 'server.media.audio_chunk', audio_base64: tone }))
+  }))
+  await page.goto(SAMPLE)
+  await say(page, silence(0.5, 24000))
+  await page.getByRole('button', { name: 'Ask a question' }).click()
+  await expect(page.getByText('The helper is speaking. You can interrupt.')).toBeVisible()
+  await expect(page.getByText('Listening. You can speak.')).toBeVisible()
+  await axe(page)
+  expect(sent[0].agent_variables!.page_text).toBe('ईद')
+  expect(sent.some((m) => m.type === 'client.system.pong' && m.event_id === 7)).toBe(true)
+  const piece = sent.find((m) => m.type === 'client.media.audio_chunk')!
+  expect(Buffer.from(piece.audio_base64!, 'base64').length).toBe(640) // 20 ms at 16 kHz
+  await page.getByRole('button', { name: 'End the call' }).click()
+  await expect(page.getByText('The call has ended.')).toBeVisible()
+  const count = sent.length
+  await page.waitForTimeout(400)
+  expect(sent.length).toBe(count) // the microphone is off
+  // A helper that never answers, and a blocked microphone, both say so.
+  await page.unrouteAll()
+  await page.route('**/talk', (r) => r.fulfill({ status: 502, json: { error: { code: 'server', message: '', retryable: true } } }))
+  await page.getByRole('button', { name: 'Ask a question' }).click()
+  await expect(page.getByRole('button', { name: 'Ask a question' })).toBeEnabled()
+  await expect(page.locator('section[aria-labelledby=ask-title] .problem')).not.toBeEmpty()
+  await page.evaluate(() => { (window as unknown as { __deny: string }).__deny = 'NotAllowedError' })
+  await page.getByRole('button', { name: 'Ask a question' }).click()
+  await expect(page.getByText('The microphone is blocked.')).toBeVisible()
+  expect(errors.filter((e) => !e.includes('502'))).toEqual([])
+})
+
 test('page two opens with the recap of page one', async ({ page }) => {
   await page.goto(SAMPLE)
   await page.getByRole('link', { name: 'Next page' }).click()

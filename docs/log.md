@@ -24,6 +24,8 @@
 | The agent is found by name | No id to configure, and no new secret |
 | An agent call is booked at ₹2 | An estimate. One page used 45,000 to 100,000 input tokens, roughly half of them cached, and 1,500 to 4,500 output tokens: about ₹0.4 to ₹1.5. We found no price for the web search, and Sarvam's API did not report the cost of a session |
 | Word notes are not spoken | Hearing five definitions before a page would be in the way |
+| The voice helper talks to Sarvam's socket directly | Sarvam's web SDK brings 28 packages meant for desktop programs, one with a known security problem. The message format is small, and our own microphone code was already tested |
+| A call is booked at ₹7, the price of its longest length | ₹3.50 for each started minute, two minutes at most. Most calls cost less |
 | Icons from lucide | One small, consistent set |
 | No note button on the sample book | A computer voice read it, so nobody would hear the note |
 
@@ -34,6 +36,7 @@
 - **No way to stop the microphone while offline.** "Try again" replaced "Stop". Both now show.
 - **First word lost under load.** The screen said "Listening" when the microphone opened, not when sound arrived. It now waits for sound.
 - **Silence became a word.** Recognition invents one. Silent recordings are refused; the limit was set against 163 real recordings.
+- **The voice helper hung up after 15 seconds.** The code waited for a "connected" message that does not always arrive. Any message now counts.
 - **Odia marked `od`.** The standard code is `or`; a screen reader would have used the wrong voice.
 - **404 after the first deploy.** The Vercel project had no framework set. It is now in `vercel.json`.
 

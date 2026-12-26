@@ -11,7 +11,7 @@ export function proxy(req: NextRequest) {
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
     "worker-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' wss://apps.sarvam.ai",
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",

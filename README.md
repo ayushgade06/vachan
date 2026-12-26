@@ -20,7 +20,7 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 4. **Say it back.** The page is hidden and you retell it from memory. Your retelling opens the next page for the listener.
 5. **Give it away.** Out comes a talking book: a link that works by ear and keyboard alone, and an EPUB 3 file with the voice synchronised to the text.
 
-If the photo has a picture, a computer describes it for the listener. An agent also explains up to five hard words on the page. You can correct or remove both before you publish, and both are marked as written by AI.
+If the photo has a picture, a computer describes it for the listener. An agent also explains up to five hard words on the page. You can correct or remove both before you publish, and both are marked as written by AI. The listener can ask about the page out loud, and an AI voice answers from that page only.
 
 ## What is new here
 
@@ -43,6 +43,7 @@ If the photo has a picture, a computer describes it for the listener. An agent a
 | Dictate | Cleans up the spoken recap | [app/api/pages/[id]/recap/route.ts](app/api/pages/%5Bid%5D/recap/route.ts) |
 | Token Factory (Gemma 4) | Says whether a photographed page has a picture, and describes it | [lib/notes.ts](lib/notes.ts) |
 | Managed Agents | Finds hard words, looks them up on Wikipedia and Wiktionary, and explains them | [lib/word-agent.ts](lib/word-agent.ts), [scripts/agent.ts](scripts/agent.ts) |
+| Voice Agents | Lets a listener ask about the page out loud. It answers from that page only | [components/call.ts](components/call.ts), [talk/route.ts](app/api/listen/%5BpublicId%5D/talk/route.ts) |
 | Mayura | Translates a listener's note for the reader | [app/api/listen/[publicId]/notes/route.ts](app/api/listen/%5BpublicId%5D/notes/route.ts) |
 
 All calls go through [lib/sarvam.ts](lib/sarvam.ts), on the server only.
@@ -92,12 +93,13 @@ Built with Next.js 16, React 19, TypeScript, Postgres (Neon), Vercel Blob and ff
 
 ## Privacy
 
-There are no accounts. A signed cookie marks which pages are yours. Recordings are private until you publish, and deleting a page deletes its files and its link. Copied voices go at publication or after 24 hours; unfinished pages after 30 days. Audio, photos and text are sent to Sarvam for processing. The agent looks words up on the web; its conversation is deleted after each page.
+There are no accounts. A signed cookie marks which pages are yours. Recordings are private until you publish, and deleting a page deletes its files and its link. Copied voices go at publication or after 24 hours; unfinished pages after 30 days. Audio, photos and text are sent to Sarvam for processing. The agent looks words up on the web; its conversation is deleted after each page. If a listener asks the page helper something, their voice goes to Sarvam Voice Agents, which keeps a log of calls for the site's owner.
 
 ## Limits
 
 - It does not catch every mistake. Numbers written as digits and words in another script are not checked.
 - Picture descriptions and word notes can be wrong. In a trial, an Odia lamp was explained as a stool. That is why the reader sees them first.
+- The page helper can be wrong too. Real calls were tried in Hindi only, with a computer voice.
 - All tests so far used recordings and computer voices. No person has yet read a full page in the finished app, and no blind listener or screen reader user has tried it.
 - Each visitor can use about ₹15 of processing a day, and the whole site ₹150. The finished sample always plays.
 - One page at a time, about 6,000 characters. Photos up to 4 MB.

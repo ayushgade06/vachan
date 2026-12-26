@@ -24,6 +24,7 @@ const NOTES: Record<string, string> = {
   'publish.reader': 'the person who read the page aloud', 'listen.play': 'start the audio', 'listen.position': 'sentence n out of total', 'listen.seek': 'slider that moves through the audio', 'listen.skipPreviously': 'jump over the recap, straight to the main page',
   'listen.previously': 'as in "previously, in this story"', 'say.previously': 'as in "previously, in this story", in the words of the person who read it', 'listen.readOne': 'invitation: read a page aloud for someone else', 'listen.keys': 'keyboard shortcuts of one key', 'again.fixed': 'status', 'again.reread': 'status: it was read a second time',
   'notes.ai': 'AI = artificial intelligence; use the common word for it', 'notes.review': 'AI = artificial intelligence; use the common word for it', 'notes.words': 'words that are difficult to understand', 'notes.title': 'explanations about this page of the book', 'say.picture': 'spoken aloud, the description follows; a computer, not a person, wrote it',
+  'ask.hint': 'AI = artificial intelligence; Sarvam is a company name', 'ask.title': 'ask questions aloud', 'ask.stop': 'hang up', 'ask.speaking': 'the helper is an AI voice',
   'desk.endHere': 'finish the page at this point', 'mark.list': 'marks written in the margin of the page', 'error.unfinished': 'open = not settled yet',
 }
 async function pass() {

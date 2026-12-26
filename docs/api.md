@@ -21,6 +21,7 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `GET /api/listen/:publicId/audio` | anyone with the link | The recording, with byte ranges. `?part=` gives the title, notice, picture or recap |
 | `GET /api/listen/:publicId/epub` | anyone with the link | The EPUB 3 file |
 | `POST /api/listen/:publicId/notes` | anyone with the link | Leave a spoken note |
+| `POST /api/listen/:publicId/talk` | anyone with the link | Opens one call with the page helper: a signed address at Sarvam and the page text. Two minutes at most; refused once half of a day's limit is used |
 | `/api/notes/:id` | owner | Hear or delete a note |
 | `GET /api/cron` | Vercel, with `CRON_SECRET` | Deletes copied voices after 24 hours and unfinished pages after 30 days |
 

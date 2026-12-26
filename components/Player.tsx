@@ -6,13 +6,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TimelineItem, WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
 import { useT } from './client'
+import { Ask } from './Ask'
 import { VoiceNote } from './VoiceNote'
 
 type Part = 'title' | 'repairs' | 'previously' | 'recap' | 'picture' | 'page'
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
 
 export function Player(p: {
-  id: string; ui: string; title: string; book: string; author: string; reader: string; synthetic: boolean; language: Lang; seconds: number; repaired: number; timeline: TimelineItem[]
+  id: string; ui: string; talk: boolean; title: string; book: string; author: string; reader: string; synthetic: boolean; language: Lang; seconds: number; repaired: number; timeline: TimelineItem[]
   spoken: { title: boolean; repairs: boolean; previously: boolean; picture: boolean }; picture: string | null; words: WordNote[]; previously: string | null; next: string | null; previous: string | null
 }) {
   const t = useT(), lang = tag(p.language)
@@ -174,6 +175,8 @@ export function Player(p: {
           {p.words.length > 0 && <><h3>{t('notes.words')}</h3><dl>{p.words.map((w) => <div key={w.word}><dt lang={lang}>{w.word}</dt><dd><span lang={lang}>{w.meaning}</span>{w.source && <> <a href={w.source} rel="noreferrer">{t('book.source')}: {new URL(w.source).hostname}</a></>}</dd></div>)}</dl></>}
         </section>
       )}
+
+      {p.talk && <Ask id={p.id} onOpen={() => { audio.current!.pause(); helper.current!.pause() }} />}
 
       <section className="stack" aria-label={t('listen.settings')}>
         <div className="switches">

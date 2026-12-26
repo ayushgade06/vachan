@@ -228,3 +228,15 @@ function json<T>(text: string): T | null {
     return null
   }
 }
+
+/** Voice Agents has its own key. Without it, or without an agent, listeners are not offered a call. */
+export const canTalk = () => !!process.env.SARVAM_AGENTS_KEY && !!process.env.SARVAM_VOICE_AGENT
+export const TALK_SECONDS = 120 // also set in the agent, which hangs up by itself
+/** An address for one call, signed by Sarvam, so the key never reaches the browser. ₹3.50 for each started minute, booked in full. */
+export async function openCall(meter = free): Promise<string> {
+  const { url } = await run(meter, 'voice-agent', (TALK_SECONDS / 60) * 350, () => post<{ url: string }>(
+    `https://apps.sarvam.ai/api/app-runtime/${process.env.SARVAM_VOICE_AGENT}/url?interaction_type=call`, { 'x-api-key': process.env.SARVAM_AGENTS_KEY! }, undefined, 'GET'))
+  const at = new URL(url)
+  for (const [k, v] of Object.entries({ user_identifier: 'listener', user_identifier_type: 'custom', input_sample_rate: '16000', output_sample_rate: '16000', interaction_type: 'call' })) at.searchParams.set(k, v)
+  return at.href
+}

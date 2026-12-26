@@ -29,7 +29,7 @@ The result is a listener page built for ears and keyboard, and an EPUB 3 book wi
 - Recap from memory, compared with key points quoted from the page
 - Listener page with spoken notices, sentence steps, speed and voice notes back
 - EPUB 3 with synchronised audio, passing EPUBCheck
-- Ten Sarvam products, each with a job (table in the README)
+- Eleven Sarvam products, each with a job (table in the README)
 
 ## Demo, 90 seconds
 

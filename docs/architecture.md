@@ -43,7 +43,9 @@ Both run after the reader has the answer (`after` in Next.js), so reading does n
 
 The reader can correct or remove each note on the publish screen. The server accepts word notes only if it stored them itself: the browser can change a meaning, but cannot add a word or a source. The picture is spoken by Bulbul before the page starts. Word notes are text, on the listener page and in a chapter of the EPUB.
 
-The agent is code: `lib/word-agent.ts` holds its instructions and settings, and `npm run agent` creates or updates it. The app finds it by name, so there is no id to configure.
+**Asking out loud.** On the listener page, a button opens a spoken conversation with an agent on Sarvam Voice Agents. Our server asks Sarvam for a signed address, so the key stays on the server, and books the full price of two minutes. The browser then sends the microphone to Sarvam and plays the reply (`components/call.ts`). The agent gets the page text and is told to answer from nothing else. The microphone is asked for first, so a refusal costs nothing. "Listening" and "speaking" are shown but not announced: a screen reader would talk over the helper and into the microphone.
+
+The word-notes agent is code: `lib/word-agent.ts` holds its instructions and settings, and `npm run agent` creates or updates it. The app finds it by name, so there is no id to configure.
 
 ## Data
 

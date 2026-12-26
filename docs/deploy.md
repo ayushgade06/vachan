@@ -17,6 +17,13 @@ npx vercel deploy --prod
 
 `vercel link` and `vercel env pull` may add `.env*` to the end of `.gitignore`, after the exception for `.env.example`. Move the exception back below it.
 
+The voice helper is optional; without it the button does not appear. It needs an agent in [Voice Agents](https://indus.sarvam.ai/samvaad) with three input variables, `page_title`, `page_text` and `page_language`, told to answer from `page_text` only. Set its longest call to 2 minutes and commit a version. Then:
+
+```sh
+npx vercel env add SARVAM_AGENTS_KEY production --sensitive    # made in Voice Agents, API keys; the usual key does not work there
+npx vercel env add SARVAM_VOICE_AGENT production               # orgs/<id>/workspaces/<id>/apps/<id>
+```
+
 Check the live site with the same browser tests used locally:
 
 ```sh
