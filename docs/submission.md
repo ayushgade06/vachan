@@ -4,6 +4,7 @@
 **Track:** Read More Books
 **Tagline:** Read ten minutes aloud. Someone who can't see gets the page.
 **Live:** https://vachan-gamma.vercel.app
+**Code:** https://github.com/ayushgade06/vachan
 **Finished sample:** https://vachan-gamma.vercel.app/listen/sample-idgah-hindi
 
 ## Short description
@@ -58,6 +59,7 @@ Rehearse once with the same page. If the live site is slow on the day, the finis
 - [ ] Open the live link in a private window, on a phone and a laptop
 - [ ] Read one full page yourself, start to finish
 - [ ] At least 200 Sarvam credits left
-- [ ] Repository public, video public with captions
+- [x] Repository public
+- [ ] Video public, with captions
 - [ ] Track set to Read More Books, with the email used on Luma
 - [ ] Final form from Discord sent by 3 PM on 29 December
