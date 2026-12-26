@@ -26,6 +26,7 @@
 - **Hidden server errors.** A Neon query runs again for every `then`. One insert ran three times and collided with itself; the browser's retry hid it. The journey test now fails on any server error.
 - **Page wider than a phone.** Hidden buttons for keyboard users hung off the right edge. They now take one pixel until focused.
 - **No way to stop the microphone while offline.** "Try again" replaced "Stop". Both now show.
+- **First word lost under load.** The screen said "Listening" when the microphone opened, not when sound arrived. It now waits for sound.
 - **Silence became a word.** Recognition invents one. Silent recordings are refused; the limit was set against 163 real recordings.
 - **Odia marked `od`.** The standard code is `or`; a screen reader would have used the wrong voice.
 - **404 after the first deploy.** The Vercel project had no framework set. It is now in `vercel.json`.

@@ -30,6 +30,10 @@ export async function fakeMic(page: Page) {
       const src = ctx.createBufferSource()
       src.buffer = await ctx.decodeAudioData(bytes.buffer)
       src.connect(out)
+      // A real microphone is never perfectly silent: it delivers faint room noise from the start.
+      const room = ctx.createBufferSource(), hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+      hiss.getChannelData(0).forEach((_, i, all) => { all[i] = (Math.random() - 0.5) * 0.0006 })
+      room.buffer = hiss; room.loop = true; room.connect(out); room.start()
       // Like a person, start speaking once the screen shows that it is listening.
       const wait = setInterval(() => { if (document.querySelector('.rec')) { clearInterval(wait); src.start() } }, 50)
       return out.stream

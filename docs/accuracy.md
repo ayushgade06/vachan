@@ -35,5 +35,5 @@ Run on 26 December 2026 with `npm run accuracy`. The raw counts are in [accuracy
 - "Marked" means the word got a mark. The *kind* of mark can be wrong: a changed word is often labelled as a likely scanning mistake. The reader decides.
 - The samples are small. 42 of 42 does not mean it never misses.
 - No measurements with real voices exist for the other eight languages, for children, or for phones in noisy rooms.
-- A test through a laptop's own speakers and microphone (computer voice, Hindi, one page) found both planted mistakes and added three false marks in 82 words.
+- Played through a laptop's speakers into its own microphone (computer voice, one Hindi page of 82 words, two runs), both planted mistakes were found each time, with three and two false marks. A third run was discarded because headphones were connected and the microphone could not hear the voice.
 - Document AI against proofread text: Hindi 2 of 276 words differed on one page and 7 of 304 on another, Marathi 11 of 240, Kannada 7 of 167.
