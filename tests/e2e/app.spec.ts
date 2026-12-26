@@ -225,13 +225,15 @@ for (const picture of [true, false]) test(`a photographed page ${picture ? 'with
     await page.getByRole('button', { name: 'I read it right' }).click()
     await expect(page.locator('.mk')).toHaveCount(left - 1)
   }
+  // For the page of text, the agent is made to look as if it never answers.
+  if (!picture) await page.route('**/api/pages/*/notes', async (route) => route.fulfill({ json: { ...await (await route.fetch()).json(), words: [], looking: true } }))
   await page.getByRole('link', { name: 'Publish without a recap' }).click()
 
   const described = page.getByRole('textbox', { name: 'Picture on this page', exact: true })
   await expect(page.getByLabel('Title of this page')).not.toHaveValue('', { timeout: 20_000 })
   await expect(described).toHaveCount(picture ? 1 : 0)
-  await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeEnabled() // while words are still being looked up
-  await expect(page.getByText('Looking up hard words')).toHaveCount(0, { timeout: 100_000 })
+  if (picture) await expect(page.getByText('Looking up hard words')).toHaveCount(0, { timeout: 100_000 })
+  else await expect(page.getByText('Looking up hard words')).toBeVisible() // and it is published all the same
   await axe(page)
   if (picture) {
     await expect(described).toHaveValue(/पेड़/)

@@ -17,7 +17,7 @@ Browser tests use Playwright. The app's own microphone code runs unchanged; only
 4. A blocked and a missing microphone.
 5. A lost connection: words are kept, sent later, and counted once. Stop always stays available.
 6. A photo becomes text that can be corrected.
-7. Two synthetic pages with the same words, one with a drawing and one without (`tests/fixtures`), go from photo to listener page. The drawing is described, corrected by the reader and spoken. The other page gets no picture note. Publish is not blocked while words are being looked up.
+7. Two synthetic pages with the same words, one with a drawing and one without (`tests/fixtures`), go from photo to listener page. The drawing is described, corrected by the reader and spoken. The other page gets no picture note. It is published while the agent is made to look as if it never answers.
 8. Another person cannot open, change, publish or delete your page.
 9. Wrong uploads and cross-site requests are refused.
 10. The first screen in ten languages, at 1440 and 360 pixels (ten tests).
