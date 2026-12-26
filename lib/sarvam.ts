@@ -21,9 +21,7 @@ const free: Meter = (_s, _p, call) => call()
 
 let client: SarvamAIClient | undefined
 function api() {
-  const key = process.env.SARVAM_API_KEY
-  if (!key) throw new SarvamError('config', 500, 'SARVAM_API_KEY is not set')
-  return (client ??= new SarvamAIClient({ apiSubscriptionKey: key, maxRetries: 2, timeoutInSeconds: 60 }))
+  return (client ??= new SarvamAIClient({ apiSubscriptionKey: key(), maxRetries: 2, timeoutInSeconds: 60 }))
 }
 
 async function run<T>(meter: Meter, service: string, paise: number, call: () => PromiseLike<T>): Promise<T> {
@@ -110,12 +108,7 @@ export async function ask<T>(system: string, user: string, meter = free, max = 2
     model: 'sarvam-105b', temperature: 0.2, max_tokens: max, reasoning_effort: null, response_format: { type: 'json_object' },
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
   } as never))) as { choices?: { message?: { content?: string | null } }[] }
-  const text = r.choices?.[0]?.message?.content ?? ''
-  try {
-    return JSON.parse(text.slice(text.search(/[[{]/), Math.max(text.lastIndexOf('}'), text.lastIndexOf(']')) + 1)) as T
-  } catch {
-    return null
-  }
+  return json<T>(r.choices?.[0]?.message?.content ?? '')
 }
 
 /** Bulbul v4 speaks titles, navigation and notices. It never reads the book. */
@@ -172,4 +165,66 @@ export async function parsed(jobId: string): Promise<{ state: 'working' | 'faile
     box: b.bbox_norm?.length === 4 ? (b.bbox_norm as Block['box']) : null,
   }))
   return { state: 'done', blocks: blocks.sort((a, b) => a.order - b.order) }
+}
+
+/** Asks an open-weight image model on Token Factory (Gemma 4) about a photo. It answers in JSON or not at all. */
+export async function look<T>(system: string, user: string, image: Uint8Array, type: string, meter = free): Promise<T | null> {
+  const r = await run(meter, 'gemma', 5, () => post<{ choices?: { message?: { content?: string | null } }[] }>(
+    'https://api.sarvam.ai/v2/chat/completions', { 'api-subscription-key': key() }, {
+      model: 'gemma4', temperature: 0, max_tokens: 400, response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: system }, { role: 'user', content: [
+        { type: 'text', text: user }, { type: 'image_url', image_url: { url: `data:${type};base64,${Buffer.from(image).toString('base64')}` } },
+      ] }],
+    }))
+  return json<T>(r.choices?.[0]?.message?.content ?? '')
+}
+
+/** Managed Agents is a separate service with its own address and headers. */
+export const agents = <T>(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST') =>
+  post<T>(`https://chat.sarvamclaw.sarvam.ai${path}`, { authorization: `Bearer ${key()}`, 'x-panja-origin': 'managed_agents' }, body, method)
+
+type Turn = { status: string; structuredOutput?: unknown; output?: { parts?: { toolName?: string; output?: { results?: { url?: string }[] } }[] }[] }
+/** One question to one of our agents. It gives up after `seconds`, and the conversation is deleted either way. `found` lists the pages its searches returned. */
+export async function askAgent(name: string, text: string, seconds: number, meter = free): Promise<{ output: unknown; found: string[] }> {
+  const turn = await run(meter, 'agent', 200, async () => {
+    const agent = (await agents<{ data: { id: string; name: string }[] }>('/v2/agents?limit=100')).data.find((a) => a.name === name)
+    if (!agent) throw { statusCode: 404, body: { error: { message: `The agent ${name} is not deployed. Run npm run agent.` } } }
+    const { id } = await agents<{ id: string }>('/v1/conversations', { agentId: agent.id })
+    try {
+      const { responseId } = await agents<{ responseId: string }>('/v1/responses', { id, stream: false, message: { id: crypto.randomUUID(), role: 'user', parts: [{ type: 'text', text }] } })
+      const until = Date.now() + seconds * 1000, at = `/v1/conversations/${id}/responses/${responseId}`
+      while ((await agents<Turn>(`${at}/status`)).status === 'in_progress') {
+        if (Date.now() > until) {
+          await agents(`/v1/conversations/${id}/stop`, {}).catch(() => {})
+          return null // its tokens are spent, so it stays on the meter
+        }
+        await new Promise((r) => setTimeout(r, 1500))
+      }
+      return await agents<Turn>(at)
+    } finally {
+      await agents(`/v1/conversations/${id}`, undefined, 'DELETE').catch(() => {})
+    }
+  })
+  if (!turn) throw new SarvamError('agent', 408, `The agent ${name} took longer than ${seconds} seconds`)
+  const parts = (turn.output ?? []).flatMap((m) => m.parts ?? [])
+  return { output: turn.structuredOutput ?? null, found: parts.flatMap((p) => p.output?.results ?? []).map((r) => r.url ?? '').filter(Boolean) }
+}
+
+function key() {
+  if (!process.env.SARVAM_API_KEY) throw new SarvamError('config', 500, 'SARVAM_API_KEY is not set')
+  return process.env.SARVAM_API_KEY
+}
+/** For the services the SDK does not cover. Failures have the SDK's shape, so `run` treats them the same way. */
+async function post<T>(url: string, headers: Record<string, string>, body?: unknown, method = 'POST'): Promise<T> {
+  const r = await fetch(url, { method, headers: { ...headers, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(60_000) })
+  const text = await r.text()
+  if (!r.ok) throw { statusCode: r.status, body: { error: { message: text.slice(0, 300) } } }
+  return (text ? JSON.parse(text) : null) as T
+}
+function json<T>(text: string): T | null {
+  try {
+    return JSON.parse(text.slice(text.search(/[[{]/), Math.max(text.lastIndexOf('}'), text.lastIndexOf(']')) + 1)) as T
+  } catch {
+    return null
+  }
 }
