@@ -22,12 +22,21 @@ export async function openMic(onFrame: (data: Int16Array, level: number) => void
     await ctx.audioWorklet.addModule('/recorder.js')
     await ctx.resume()
     const node = new AudioWorkletNode(ctx, 'recorder', { numberOfOutputs: 0 })
+    // An open microphone is not yet a working one: a slow phone or a Bluetooth headset takes a moment, and the
+    // first word would be lost. So wait for real sound, or for 0.8 s of frames if the microphone is muted.
+    let flowing = () => {}, frames = 0
+    const ready = new Promise<void>((done, fail) => {
+      flowing = done
+      setTimeout(() => fail(new Error('desk.micBusy' satisfies Key)), 6000)
+    })
     node.port.onmessage = ({ data }: MessageEvent<Int16Array>) => {
       let sum = 0
       for (let i = 0; i < data.length; i += 4) sum += (data[i] / 32768) ** 2
       onFrame(data, Math.sqrt((sum * 4) / data.length))
+      if (sum > 0 || ++frames >= 40) flowing()
     }
     source.connect(node)
+    await ready
   } catch (e) { stop(); throw e }
   return { rate: ctx.sampleRate, stop }
 }
