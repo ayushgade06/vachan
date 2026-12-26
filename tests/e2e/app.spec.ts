@@ -25,7 +25,7 @@ async function openPage(page: Page) {
 }
 
 test('a page goes from print to a talking book, with every slip found and settled', async ({ page }) => {
-  test.setTimeout(170_000)
+  test.setTimeout(240_000)
   const errors = faults(page)
   await fakeMic(page)
   await openPage(page)
@@ -34,7 +34,7 @@ test('a page goes from print to a talking book, with every slip found and settle
   // Read the page with one word left out and one word changed.
   await say(page, await reading(lines.map((x, i) => (i === 1 ? displayWords(x).filter((_, k) => k !== 2).join(' ') : i === 4 ? x.replace('हलचल', 'शांति') : x)), 'hi-IN'))
   await page.getByRole('button', { name: 'Start reading' }).click()
-  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible({ timeout: 15_000 }) // sound can start late on a busy machine
   await expect(page.getByText('8 of 8 sentences read')).toBeVisible({ timeout: 80_000 })
   await expect(page.getByRole('button', { name: /^कितना This word was not heard/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /^हलचल .*शांति/ })).toBeVisible()

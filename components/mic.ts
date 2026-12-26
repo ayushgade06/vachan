@@ -27,7 +27,7 @@ export async function openMic(onFrame: (data: Int16Array, level: number) => void
     let flowing = () => {}, frames = 0
     const ready = new Promise<void>((done, fail) => {
       flowing = done
-      setTimeout(() => fail(new Error('desk.micBusy' satisfies Key)), 6000)
+      setTimeout(() => fail(new Error('desk.micBusy' satisfies Key)), 10_000)
     })
     node.port.onmessage = ({ data }: MessageEvent<Int16Array>) => {
       let sum = 0

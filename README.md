@@ -4,6 +4,8 @@
 
 Live: **https://vachan-gamma.vercel.app** · [Hear a finished page](https://vachan-gamma.vercel.app/listen/sample-idgah-hindi), no microphone needed
 
+![A page being read aloud. Read words are in ink, a changed and a skipped word are marked in red.](docs/screenshots/reading.png)
+
 Built for the Sarvam Year-End Hackathon 2026. Track: **Read More Books**.
 
 ## The problem

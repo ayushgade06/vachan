@@ -48,10 +48,10 @@ Rehearse once with the same page. If the live site is slow on the day, the finis
 
 ## Screenshots
 
-- [ ] Reading, with half the page in ink
-- [ ] The card for a changed word
-- [ ] Listener page, on a phone
-- [ ] Accuracy page
+- [x] `docs/screenshots/reading.png`: reading, with half the page in ink
+- [x] `docs/screenshots/mismatch.png`: the card for a changed word
+- [x] `docs/screenshots/listener.png`: listener page, on a phone
+- [x] `docs/screenshots/accuracy.png`: accuracy page
 
 ## Before submitting
 
