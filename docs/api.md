@@ -1,0 +1,26 @@
+# API
+
+All routes are for this app's own pages. Failures look like `{"error": {"code", "message", "retryable"}}`. "Owner" means the browser holding the signed cookie that created the page.
+
+| Route | Who | What |
+|---|---|---|
+| `POST /api/pages` | anyone | Start a page: `{sampleId}`, `{scanId}`, `{text, …}`, or a form with a photo |
+| `GET /api/pages/:id` | owner | The page. While a scan is being read, asks Document AI how far it is |
+| `PATCH /api/pages/:id` | owner | `{action: "start"}` begins reading, `{action: "endHere"}` ends the page early |
+| `DELETE /api/pages/:id` | owner | Deletes the page, its files and its public link |
+| `GET /api/pages/:id/photo` | owner | The scan |
+| `POST /api/pages/:id/segments` | owner | One stretch of reading (WAV, `clientId`, `sequence`, optional `sentenceId` for a re-read) |
+| `PATCH /api/pages/:id/sentences/:sid` | owner | Correct the text of a sentence before reading |
+| `GET /api/pages/:id/sentences/:sid/audio` | owner | Hear it. `?take=before` is the version before a fix, `?word=n` the moment around one word |
+| `POST /api/mismatches/:id/resolve` | owner | `keep`, `page_error` with the right text, or `repair` |
+| `GET`, `DELETE /api/voice`, `POST /api/voice/consent` | reader | Ask for the words to say, give consent, delete the copy |
+| `/api/pages/:id/recap` | owner | Record, hear or remove the recap |
+| `GET`, `POST /api/pages/:id/publish` | owner | A suggested title; build and publish the book. Refused while marks are open |
+| `GET /api/listen/:publicId` | anyone with the link | Title, sentences, times |
+| `GET /api/listen/:publicId/audio` | anyone with the link | The recording, with byte ranges. `?part=` gives the title, notice or recap |
+| `GET /api/listen/:publicId/epub` | anyone with the link | The EPUB 3 file |
+| `POST /api/listen/:publicId/notes` | anyone with the link | Leave a spoken note |
+| `/api/notes/:id` | owner | Hear or delete a note |
+| `GET /api/cron` | Vercel, with `CRON_SECRET` | Deletes copied voices after 24 hours and unfinished pages after 30 days |
+
+Codes the screens handle by name: `limit`, `consent`, `off_page`, `file`, `state`, `not_found`, `sarvam`.
