@@ -1,0 +1,21 @@
+import { db, type TimelineItem } from './db.ts'
+import type { Lang } from './languages.ts'
+
+export type Publication = {
+  id: string; page_id: string; public_id: string; title: string; reader_name: string; synthetic: boolean
+  audio_key: string; epub_key: string; spoken: { title: string | null; repairs: string | null; previously: string | null }
+  timeline: TimelineItem[]; seconds: number; repaired_count: number; created_at: string
+  language: Lang; book_title: string; author: string; source_url: string | null; reader_id: string
+  recap_key: string | null; recap_text: string | null; next_id: string | null; previous_id: string | null
+}
+
+export async function publication(publicId: string): Promise<Publication | null> {
+  if (!/^[\w-]{10,40}$/.test(publicId)) return null
+  const [p] = await db()`
+    select b.*, p.language, p.book_title, p.author, p.source_url, p.reader_id, r.audio_key as recap_key, r.text as recap_text,
+      (select n.public_id from publications n join pages np on np.id = n.page_id where np.previous_id = p.id order by n.created_at limit 1) as next_id,
+      (select n.public_id from publications n where n.page_id = p.previous_id) as previous_id
+    from publications b join pages p on p.id = b.page_id left join recaps r on r.page_id = p.previous_id
+    where b.public_id = ${publicId}`
+  return (p as Publication) ?? null
+}

@@ -1,0 +1,138 @@
+'use client'
+import { BookOpen, Headphones, Plus, ScanText, Trash2 } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { LANGUAGES, type Lang, tag } from '@/lib/languages'
+import type { Key } from '@/lib/i18n-client'
+import { displayWords, splitSentences } from '@/lib/text'
+import { AddPage } from './AddPage'
+import { api, useSay, useT } from './client'
+
+type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string }
+export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number }
+
+export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string }) {
+  const t = useT(), say = useSay(), router = useRouter()
+  const [lang, setLang] = useState(startIn)
+  const [picked, setPicked] = useState(startIn) // shown as chosen at once; the page follows when its typeface is ready
+  const latest = useRef(startIn)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [problem, setProblem] = useState('')
+  const [adding, setAdding] = useState(false)
+  const book = useRef<HTMLDivElement>(null)
+  const sample = samples.find((s) => s.lang === lang) ?? samples[0]
+  const scan = scans.find((s) => s.lang === lang)
+  useEffect(() => { if (previousId) setAdding(true) }, [previousId])
+
+  async function open(what: 'sample' | 'scan') {
+    setBusy(what); setProblem('')
+    try {
+      const { pageId } = await api<{ pageId: string }>('/api/pages', { json: what === 'sample' ? { sampleId: sample.id } : { scanId: scan!.id } })
+      router.push(`/read/${pageId}`)
+    } catch (e) { setProblem(say(e)); setBusy(null) }
+  }
+  async function choose(next: string) {
+    setPicked(next); latest.current = next
+    // Wait for the script's typeface, so the page does not change shape after it appears.
+    const text = samples.find((s) => s.lang === next)?.text.slice(0, 80) ?? ''
+    const family = getComputedStyle(book.current!).fontFamily
+    await Promise.race([document.fonts.load(`28px ${family}`, text), new Promise((r) => setTimeout(r, 1500))]).catch(() => {})
+    if (latest.current === next) setLang(next)
+  }
+
+  let n = 0
+  const sentences = splitSentences(sample.text)
+  return (
+    <main className="home" id="main">
+      <section className="opening">
+        <h1>{t('home.hook')}</h1>
+        <p className="lead">{t('home.lead')}</p>
+        <fieldset>
+          <legend className="hint" style={{ marginBottom: 4 }}>{t('home.choose')}</legend>
+          <div className="langs">
+            {Object.entries(LANGUAGES).map(([code, l]) => (
+              <label key={code}>
+                <input type="radio" name="lang" value={code} checked={picked === code} onChange={() => void choose(code)} />
+                <span lang={tag(code)}>{l.name}<span className="sr"> {l.english}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
+
+      <section className="leaf" aria-label={sample.title}>
+        <div className="inner">
+          <p className="credit">
+            <span lang={tag(lang)}><b>{sample.title}</b>, {sample.author}</span>
+            <a href={sample.sourceUrl} target="_blank" rel="noreferrer">{t('home.source')}</a>
+          </p>
+          {/* The first sentence takes ink once, to show what reading does. */}
+          <div className="book" lang={tag(lang)} ref={book} key={sample.id}>
+            <p>{sentences.map((s, i) => <span key={i}>{displayWords(s).map((w, k) => {
+              const at = i === 0 ? n++ : -1
+              return <span key={k}><span className={at >= 0 ? 'w inking' : 'w'} style={at >= 0 ? { ['--at' as string]: `${500 + at * 210}ms`, ['--d' as string]: '200ms' } : undefined}>{w}</span> </span>
+            })}</span>)}</p>
+          </div>
+          <div className="more">
+            <button className="btn quiet" onClick={() => setAdding(true)}><Plus aria-hidden />{t('home.own')}</button>
+            {scan && <button className={`btn quiet${busy === 'scan' ? ' busy' : ''}`} aria-busy={busy === 'scan'} disabled={!!busy} onClick={() => open('scan')}><ScanText aria-hidden />{t('home.scan')}</button>}
+            <Link className="btn quiet aside" href={`/listen/${sampleBook}`}><Headphones aria-hidden />{t('home.hear')}</Link>
+          </div>
+        </div>
+      </section>
+
+      {shelf.length > 0 && <Shelves shelf={shelf} />}
+
+      <div className="dock">
+        <p className={`say${problem ? ' problem' : ''}`} role="status">{problem}</p>
+        <div className="row">
+          <Link className="btn aside" href={`/listen/${sampleBook}`} style={{ minHeight: 60 }}><Headphones aria-hidden />{t('home.hear')}</Link>
+          <button className={`btn solid${busy === 'sample' ? ' busy' : ''}`} aria-busy={busy === 'sample'} disabled={!!busy} onClick={() => open('sample')}>
+            <BookOpen aria-hidden />{busy === 'sample' ? t('home.opening') : t('home.read')}
+          </button>
+        </div>
+      </div>
+      {adding && <AddPage language={lang as Lang} previousId={previousId} onClose={() => { setAdding(false); if (previousId) router.replace('/') }} />}
+    </main>
+  )
+}
+
+function Shelves({ shelf }: { shelf: Shelf[] }) {
+  const t = useT(), say = useSay(), router = useRouter()
+  const [asking, setAsking] = useState<string | null>(null)
+  const [problem, setProblem] = useState('')
+  async function remove(id: string) {
+    try { await api(`/api/pages/${id}`, { method: 'DELETE' }); setAsking(null); router.refresh() } catch (e) { setProblem(say(e)) }
+  }
+  return (
+    <section className="shelf" aria-labelledby="shelf">
+      <h2 id="shelf">{t('app.pages')}</h2>
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      <ul>
+        {shelf.map((p) => (
+          <li key={p.id}>
+            <div>
+              <b lang={tag(p.language)}>{p.title || p.book_title || p.first?.slice(0, 60) || LANGUAGES[p.language].name}</b>
+              <span className="hint">{t(`home.status.${p.status}` as Key)}{p.notes > 0 && `, ${t('publish.notes')}: ${p.notes}`}</span>
+            </div>
+            {asking === p.id ? (
+              <div className="stack" style={{ gap: 8 }}>
+                <p>{t('home.deleteAsk')}</p>
+                <span className="foot">
+                  <button className="btn" autoFocus onClick={() => setAsking(null)}>{t('app.cancel')}</button>
+                  <button className="btn danger" onClick={() => remove(p.id)}>{t('home.delete')}</button>
+                </span>
+              </div>
+            ) : (
+              <>
+                <Link className="btn" href={p.status === 'published' ? `/read/${p.id}/publish` : `/read/${p.id}`}>{p.status === 'published' ? t('home.listen') : t('home.continue')}</Link>
+                <button className="btn quiet" aria-label={`${t('home.delete')}: ${p.title || p.book_title}`} onClick={() => setAsking(p.id)}><Trash2 aria-hidden /></button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,0 +1,170 @@
+{
+ "rows": [
+  {
+   "set": "Correct words left unmarked",
+   "lang": "hi-IN",
+   "n": 1084,
+   "good": 1053
+  },
+  {
+   "set": "Correct words left unmarked (noise, 10 dB)",
+   "lang": "hi-IN",
+   "n": 381,
+   "good": 369
+  },
+  {
+   "set": "Skipped word caught",
+   "lang": "hi-IN",
+   "n": 42,
+   "good": 42
+  },
+  {
+   "set": "Skipped word caught (noise, 10 dB)",
+   "lang": "hi-IN",
+   "n": 14,
+   "good": 14
+  },
+  {
+   "set": "Different word caught",
+   "lang": "hi-IN",
+   "n": 42,
+   "good": 42
+  },
+  {
+   "set": "Different word caught (noise, 10 dB)",
+   "lang": "hi-IN",
+   "n": 14,
+   "good": 14
+  },
+  {
+   "set": "Scan error noticed",
+   "lang": "hi-IN",
+   "n": 37,
+   "good": 37
+  },
+  {
+   "set": "Scan error noticed (noise, 10 dB)",
+   "lang": "hi-IN",
+   "n": 12,
+   "good": 12
+  },
+  {
+   "set": "Correct words left unmarked",
+   "lang": "mr-IN",
+   "n": 624,
+   "good": 582
+  },
+  {
+   "set": "Skipped word caught",
+   "lang": "mr-IN",
+   "n": 34,
+   "good": 34
+  },
+  {
+   "set": "Different word caught",
+   "lang": "mr-IN",
+   "n": 34,
+   "good": 34
+  },
+  {
+   "set": "Correct words left unmarked (noise, 10 dB)",
+   "lang": "mr-IN",
+   "n": 224,
+   "good": 201
+  },
+  {
+   "set": "Scan error noticed",
+   "lang": "mr-IN",
+   "n": 31,
+   "good": 31
+  },
+  {
+   "set": "Skipped word caught (noise, 10 dB)",
+   "lang": "mr-IN",
+   "n": 12,
+   "good": 12
+  },
+  {
+   "set": "Different word caught (noise, 10 dB)",
+   "lang": "mr-IN",
+   "n": 12,
+   "good": 12
+  },
+  {
+   "set": "Scan error noticed (noise, 10 dB)",
+   "lang": "mr-IN",
+   "n": 9,
+   "good": 9
+  },
+  {
+   "set": "Synthetic voice: different word",
+   "lang": "hi-IN",
+   "n": 6,
+   "good": 6
+  },
+  {
+   "set": "Synthetic voice: skipped word",
+   "lang": "hi-IN",
+   "n": 4,
+   "good": 4
+  },
+  {
+   "set": "Synthetic voice: similar sound",
+   "lang": "hi-IN",
+   "n": 6,
+   "good": 5
+  },
+  {
+   "set": "Synthetic voice: same",
+   "lang": "hi-IN",
+   "n": 3,
+   "good": 3
+  },
+  {
+   "set": "Synthetic voice: different word",
+   "lang": "mr-IN",
+   "n": 6,
+   "good": 6
+  },
+  {
+   "set": "Synthetic voice: skipped word",
+   "lang": "mr-IN",
+   "n": 4,
+   "good": 4
+  },
+  {
+   "set": "Synthetic voice: similar sound",
+   "lang": "mr-IN",
+   "n": 6,
+   "good": 6
+  },
+  {
+   "set": "Synthetic voice: same",
+   "lang": "mr-IN",
+   "n": 3,
+   "good": 3
+  }
+ ],
+ "verdicts": {
+  "Skipped word caught": {
+   "skipped": 100,
+   "page_error": 2
+  },
+  "Different word caught": {
+   "page_error": 61,
+   "misread": 22,
+   "unsure": 18,
+   "skipped": 1
+  },
+  "Scan error noticed": {
+   "page_error": 86,
+   "unsure": 1,
+   "misread": 1,
+   "skipped": 1
+  }
+ },
+ "clips": {
+  "hi-IN": 42,
+  "mr-IN": 34
+ }
+}

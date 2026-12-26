@@ -1,0 +1,213 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import samples from '../../lib/samples.json' with { type: 'json' }
+import { displayWords, splitSentences } from '../../lib/text.ts'
+import { fakeMic, reading, say } from './voice.ts'
+
+const SAMPLE = '/listen/sample-idgah-hindi'
+const lines = splitSentences(samples[0].text)
+
+const faults = (page: Page) => {
+  const list: string[] = []
+  page.on('pageerror', (e) => list.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) list.push(m.text()) })
+  return list
+}
+const axe = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([])
+}
+async function openPage(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Read this aloud' }).click()
+  await page.waitForURL(/\/read\//)
+}
+
+test('a page goes from print to a talking book, with every slip found and settled', async ({ page }) => {
+  test.setTimeout(170_000)
+  const errors = faults(page)
+  await fakeMic(page)
+  await openPage(page)
+  await axe(page)
+
+  // Read the page with one word left out and one word changed.
+  await say(page, await reading(lines.map((x, i) => (i === 1 ? displayWords(x).filter((_, k) => k !== 2).join(' ') : i === 4 ? x.replace('हलचल', 'शांति') : x)), 'hi-IN'))
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
+  await expect(page.getByText('8 of 8 sentences read')).toBeVisible({ timeout: 80_000 })
+  await expect(page.getByRole('button', { name: /^कितना This word was not heard/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^हलचल .*शांति/ })).toBeVisible()
+  await expect(page.locator('.card')).toBeVisible() // the first mark opens once the reader has stopped
+  await page.waitForTimeout(2600) // the ink has dried
+  await axe(page)
+
+  // Publishing is refused while marks are open, even by typing the address.
+  await page.goto(`${page.url()}/publish`)
+  await expect(page).toHaveURL(/\/read\/[0-9a-f-]+$/)
+
+  // Read one sentence again. The skipped word is no longer missing, and both versions can be heard.
+  await page.getByRole('button', { name: /^कितना This word was not heard/ }).click()
+  await say(page, await reading([lines[1]], 'hi-IN'))
+  await page.getByRole('button', { name: 'Read the sentence again' }).click()
+  await expect(page.getByRole('button', { name: 'Before' })).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByRole('button', { name: /^कितना This word was not heard/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Next mark' }).click()
+  for (let left = await page.locator('.mk').count(); left > 0; left--) {
+    await page.getByRole('button', { name: 'I read it right' }).click()
+    await expect(page.locator('.mk')).toHaveCount(left - 1)
+  }
+  await expect(page.getByText('Every word matches the page.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Publish without a recap' }).click()
+  await expect(page.getByLabel('Title of this page')).not.toHaveValue('', { timeout: 20_000 })
+  await axe(page)
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Someone can listen to it now.' })).toBeVisible({ timeout: 60_000 })
+  await axe(page)
+  await page.getByRole('link', { name: 'Listen as they will' }).click()
+  await expect(page.getByText('Sentence 1 of 8')).toBeVisible()
+
+  // Tidy up: deleting the page also ends the public link.
+  const link = page.url()
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Delete this page/ }).click()
+  await page.getByRole('button', { name: 'Delete this page', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Your pages' })).toHaveCount(0)
+  await page.goto(link)
+  await expect(page.getByRole('heading', { name: 'This page is no longer shared.' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the listener page works by keyboard alone', async ({ page }) => {
+  const errors = faults(page)
+  await page.goto(SAMPLE)
+  await axe(page)
+  const audio = () => page.evaluate(() => { const a = document.querySelector('audio')!; return { src: a.currentSrc, paused: a.paused, rate: a.playbackRate, time: a.currentTime } })
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
+  expect((await audio()).src).toContain('part=title') // the title is spoken first
+  await page.keyboard.press('ArrowRight') // straight to the page
+  await expect.poll(async () => (await audio()).src).not.toContain('part=')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByText('Sentence 2 of 8')).toBeVisible()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByText('Speed 1.25').first()).toBeVisible()
+  expect((await audio()).rate).toBe(1.25)
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  // Coming back goes on from the same sentence.
+  await page.reload()
+  await expect(page.getByText('Sentence 2 of 8')).toBeVisible()
+  // Shortcuts can be turned off, as WCAG 2.1.4 asks.
+  await page.getByLabel('Single-key shortcuts').uncheck()
+  await page.locator('body').press('ArrowRight')
+  await expect(page.getByText('Sentence 2 of 8')).toBeVisible()
+  // Every control can be reached with Tab, starting from the top.
+  const names: string[] = []
+  for (let i = 0; i < 24; i++) { await page.keyboard.press('Tab'); names.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText?.trim() || document.activeElement!.getAttribute('aria-label') || document.activeElement!.tagName)) }
+  for (const n of ['Play', 'Previous sentence', 'Next sentence', 'Slower', 'Faster', 'Hear the controls', 'Record a note', 'Download the book']) expect(names.join('\n')).toContain(n)
+  await page.getByLabel('Show the words').check()
+  await expect(page.locator('.now')).toContainText('कितना मनोहर')
+  await axe(page)
+  expect(errors).toEqual([])
+})
+
+test('page two opens with the recap of page one', async ({ page }) => {
+  await page.goto(SAMPLE)
+  await page.getByRole('link', { name: 'Next page' }).click()
+  await expect(page).toHaveURL(/sample-idgah-hindi-2/)
+  await page.getByLabel('Spoken title and notices').uncheck()
+  await page.getByLabel('Show the words').check()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(page.locator('.now')).toContainText('तीस रोजों के बाद ईद')
+  await page.getByRole('button', { name: 'Skip to the page' }).click()
+  await expect(page.locator('.now')).toContainText('किसी के जूते')
+})
+
+test('a blocked microphone says what to do', async ({ page }) => {
+  await fakeMic(page)
+  await openPage(page)
+  await page.evaluate(() => { (window as unknown as { __deny: string }).__deny = 'NotAllowedError' })
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await expect(page.getByText('The microphone is blocked.')).toBeVisible()
+  await page.evaluate(() => { (window as unknown as { __deny: string }).__deny = 'NotFoundError' })
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await expect(page.getByText('No microphone was found.')).toBeVisible()
+})
+
+test('a lost connection keeps the words and sends them later, once', async ({ page }) => {
+  await fakeMic(page)
+  await openPage(page)
+  let cut = true
+  const ids: string[] = []
+  await page.route('**/segments', async (route) => {
+    ids.push(/name="clientId"\r\n\r\n([0-9a-f-]+)/.exec(route.request().postDataBuffer()!.toString('latin1'))![1])
+    return cut ? route.abort('internetdisconnected') : route.continue()
+  })
+  await say(page, await reading([lines[0]], 'hi-IN'))
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await expect(page.getByText('Your last words are saved here but not sent yet.')).toBeVisible({ timeout: 40_000 })
+  const stop = page.getByRole('button', { name: 'Stop', exact: true })
+  await expect(stop).toBeVisible() // the microphone can always be turned off, even while sending has failed
+  cut = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.locator('.w.ok, .mk').first()).toBeVisible({ timeout: 25_000 })
+  await stop.click()
+  await expect(page.getByText('1 of 8 sentences read')).toBeVisible({ timeout: 25_000 })
+  expect(new Set(ids).size).toBe(1) // every attempt carried the same id, so the server counts it once
+})
+
+test('a photo becomes text that can be corrected', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use a page from your own book' }).click()
+  await axe(page)
+  await page.locator('input[type=file]').setInputFiles('public/scans/hi-11.jpg')
+  await page.getByLabel('Book title (optional)').fill('ईदगाह')
+  await page.getByLabel('The author died more than 60 years ago').check()
+  await page.getByRole('button', { name: 'Add this page' }).click()
+  const third = page.getByRole('textbox', { name: 'Sentence 3', exact: true })
+  await expect(third).toHaveValue(/कितना मनोहर/, { timeout: 60_000 })
+  await axe(page)
+  await third.fill('कितना मनोहर, कितना सुंदर प्रभात है।')
+  await third.blur()
+  await expect(page.getByText('Saved')).toBeVisible()
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await expect(page.locator('.sheet')).toContainText('कितना सुंदर प्रभात')
+})
+
+test('someone else’s page cannot be opened, changed or heard', async ({ page, browser }) => {
+  await openPage(page)
+  const id = page.url().split('/').at(-1)!
+  const other = await (await browser.newContext()).newPage()
+  await other.goto(`/read/${id}`)
+  await expect(other.getByRole('heading', { name: 'This page is not here' })).toBeVisible()
+  for (const [method, path] of [['GET', ''], ['DELETE', ''], ['GET', '/publish'], ['POST', '/publish']] as const) {
+    const r = await other.request.fetch(`/api/pages/${id}${path}`, { method })
+    expect(r.status(), `${method} ${path}`).toBe(403)
+  }
+  expect((await page.request.get(`/api/pages/${id}`)).status()).toBe(200)
+})
+
+test('wrong uploads are refused with a reason', async ({ request }) => {
+  const send = (file: Buffer, fields = {}) => request.post('/api/pages', { multipart: { file: { name: 'page.jpg', mimeType: 'image/jpeg', buffer: file }, language: 'hi-IN', rightsBasis: 'public-domain', ...fields } })
+  expect((await (await send(Buffer.from('<svg onload=alert(1)>'))).json()).error.code).toBe('file')
+  expect((await send(Buffer.from([0xff, 0xd8, 0xff]), { rightsBasis: 'because' })).status()).toBe(400)
+  expect((await send(Buffer.from([0xff, 0xd8, 0xff]), { language: 'xx' })).status()).toBe(400)
+  expect((await request.post('/api/pages', { data: { sampleId: 'hi1' }, headers: { origin: 'https://evil.example' } })).status()).toBe(403)
+  expect((await request.get('/api/cron')).status()).toBe(401)
+})
+
+for (const lang of ['hi', 'mr', 'bn', 'ta', 'te', 'kn', 'ml', 'gu', 'pa', 'od']) {
+  test(`the first screen holds together in ${lang}, on a phone too`, async ({ page, context, baseURL }) => {
+    const errors = faults(page)
+    await context.addCookies([{ name: 'vachan_ui', value: lang, url: baseURL! }])
+    for (const width of [1440, 360]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await expect(page.locator(`input[value="${lang}-IN"]`)).toBeChecked()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no sideways scrolling at ${width}`).toBe(true)
+    }
+    await axe(page)
+    expect(errors).toEqual([])
+  })
+}
