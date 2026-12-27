@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Headphones, Plus, ScanText, Trash2 } from 'lucide-react'
+import { BookOpen, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -9,8 +9,8 @@ import { displayWords, splitSentences } from '@/lib/text'
 import { AddPage } from './AddPage'
 import { api, useSay, useT } from './client'
 
-type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string }
-export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number }
+type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string; hook: { lang: string; text: string } | null }
+export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; due: boolean }
 
 export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string }) {
   const t = useT(), say = useSay(), router = useRouter()
@@ -41,13 +41,16 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }:
     if (latest.current === next) setLang(next)
   }
 
+  const again = shelf.find((p) => p.due)
   let n = 0
   const sentences = splitSentences(sample.text)
   return (
     <main className="home" id="main">
       <section className="opening">
         <h1>{t('home.hook')}</h1>
-        <p className="lead">{t('home.lead')}</p>
+        <p className="lead">{t('home.lead')} {t('home.remember')}</p>
+        <Link className="btn first" href="/example"><Play aria-hidden />{t('home.example')}</Link>
+        {again && <Link className="btn first" href={`/read/${again.id}/recall`}><History aria-hidden /><span>{t('home.due')} <b lang={tag(again.language)}>{named(again)}</b></span></Link>}
         <fieldset>
           <legend className="hint" style={{ marginBottom: 4 }}>{t('home.choose')}</legend>
           <div className="langs">
@@ -67,6 +70,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }:
             <span lang={tag(lang)}><b>{sample.title}</b>, {sample.author}</span>
             <a href={sample.sourceUrl} target="_blank" rel="noreferrer">{t('home.source')}</a>
           </p>
+          {sample.hook && <p className="hook" lang={sample.hook.lang}>{sample.hook.text}</p>}
           {/* The first sentence takes ink once, to show what reading does. */}
           <div className="book" lang={tag(lang)} ref={book} key={sample.id}>
             <p>{sentences.map((s, i) => <span key={i}>{displayWords(s).map((w, k) => {
@@ -98,6 +102,8 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }:
   )
 }
 
+const named = (p: Shelf) => p.title || p.book_title || p.first?.slice(0, 60) || LANGUAGES[p.language].name
+
 function Shelves({ shelf }: { shelf: Shelf[] }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [asking, setAsking] = useState<string | null>(null)
@@ -113,7 +119,7 @@ function Shelves({ shelf }: { shelf: Shelf[] }) {
         {shelf.map((p) => (
           <li key={p.id}>
             <div>
-              <b lang={tag(p.language)}>{p.title || p.book_title || p.first?.slice(0, 60) || LANGUAGES[p.language].name}</b>
+              <b lang={tag(p.language)}>{named(p)}</b>
               <span className="hint">{t(`home.status.${p.status}` as Key)}{p.notes > 0 && `, ${t('publish.notes')}: ${p.notes}`}</span>
             </div>
             {asking === p.id ? (

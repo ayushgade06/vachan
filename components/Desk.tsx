@@ -1,6 +1,6 @@
 'use client'
 import { tag } from '@/lib/languages'
-import { ListChecks, Mic, Square } from 'lucide-react'
+import { ListChecks, Mic, Play, Square } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Key } from '@/lib/i18n-client'
@@ -21,7 +21,7 @@ export function Desk({ initial, askAbout }: { initial: PageView; askAbout: strin
   const [ink, setInk] = useState<Map<string, { at: number; d: number }>>(new Map())
   const [waiting, setWaiting] = useState(0)
   const [failed, setFailed] = useState('')
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
+  const [note, setNote] = useState<{ text: string; bad?: boolean; mic?: boolean } | null>(null)
   const [priming, setPriming] = useState<(() => void) | null>(null)
   const [card, setCard] = useState<Card>(null)
   const [consent, setConsent] = useState<string | null>(null)
@@ -90,7 +90,7 @@ export function Desk({ initial, askAbout }: { initial: PageView; askAbout: strin
     try {
       await mic.start({ cut: sentenceId ? 1.1 : 0.45, once: !!sentenceId, onCut: (pcm) => send(pcm, sentenceId) })
       setNote(null)
-    } catch (e) { setNote({ text: say(e), bad: true }); setCard(null) } finally { clearTimeout(slow) }
+    } catch (e) { setNote({ text: say(e), bad: true, mic: true }); setCard(null) } finally { clearTimeout(slow) }
   }, [mic, say, send, sound, t])
   const begin = useCallback(async (sentenceId?: string) => {
     if (await willAsk()) { setCard(null); setPriming(() => () => void listen(sentenceId)) } else void listen(sentenceId)
@@ -224,6 +224,7 @@ export function Desk({ initial, askAbout }: { initial: PageView; askAbout: strin
             <><Link className="btn quiet" href={`/read/${page.id}/publish`}>{t('desk.publish')}</Link><Link className="btn solid" href={`/read/${page.id}/recall`}>{t('desk.recall')}</Link></>
           ) : (
             <>
+              {note?.mic && <Link className="btn" href="/example"><Play aria-hidden />{t('home.example')}</Link>}
               {read > 0 && !allRead && <button className="btn quiet" title={t('desk.endHereHint')} onClick={() => void endHere()}>{t('desk.endHere')}</button>}
               {marks.length > 0 && <button className={`btn${allRead ? ' solid' : ''}`} onClick={() => setCard({ kind: 'mark', id: marks[0].id })}><ListChecks aria-hidden />{marks.length === 1 ? t('desk.oneMark') : t('desk.marks', { n: marks.length })}</button>}
               {!allRead && <button className="btn solid" onClick={() => void begin()}><Mic aria-hidden />{read || page.cursor ? t('desk.resume') : t('desk.start')}</button>}

@@ -2,9 +2,9 @@
 
 | What | Command | Covers |
 |---|---|---|
-| Logic, 66 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept |
+| Logic, 68 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back |
 | Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. Uses the real database |
-| Browser, 21 tests | `npm run test:e2e` | Below |
+| Browser, 24 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |
 | Ten languages | `node --env-file=.env scripts/walk.ts <site> hi1,mr1,… --repair --recap` | A page in each language from reading to talking book, voice repair included |
 | EPUB | [EPUBCheck](https://github.com/w3c/epubcheck) 5.3.0 | Two sample books, a Marathi one and one with notes: no errors or warnings |
@@ -26,6 +26,13 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 
 11. The voice helper, with Sarvam's side played by the test: the page text and the microphone are sent, speech is played, hanging up turns the microphone off, and a failure or a blocked microphone says so.
 
+12. The example at `/example`, from start to recap: axe on each step, no request to our API, and no sideways scrolling at 320, 390 and 768 pixels. It also goes on when its sound cannot be played (two tests).
+13. A page told back two days ago is offered again on the first screen, one told back today is not, and a missed point shows the book's own line. The test writes the retelling into the database, because no one can wait two days.
+
+## How the example was made
+
+`scripts/make-example.ts` runs the app's own path: a computer voice (Bulbul) reads three sentences of *Idgah*. One word is left out, one is changed, and one letter on the page is wrong. The run is saved only if exactly those three words are marked and both second readings are clean. The first runs on this passage were refused: one because of a mistake in the script itself, the others because of extra marks or a second reading that was not clean. So the example shows a good run, not a typical one; [accuracy](accuracy.md) has the typical numbers.
+
 ## The voice helper, real calls
 
 Asked with a computer voice, in Hindi, on the sample page. "Which festival is this page about?" got Eid. "How old was the writer, and where did they live?", which the page does not say, got an answer that the page does not say it. A question spoken over the greeting was missed. Only Hindi was tried.
@@ -39,4 +46,4 @@ Asked with a computer voice, in Hindi, on the sample page. "Which festival is th
 
 ## Not tested
 
-A real printed page with a picture. NVDA, TalkBack and VoiceOver. Safari and Firefox. A real phone. A person reading a full page. Voice repair is checked by `walk.ts`, not by the browser tests.
+A real printed page with a picture. NVDA, TalkBack and VoiceOver. Safari and Firefox. A real phone. A person reading a full page and settling its marks. Voice repair is checked by `walk.ts`, not by the browser tests.

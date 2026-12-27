@@ -1,6 +1,6 @@
 'use client'
 import { tag } from '@/lib/languages'
-import { AudioLines, Check, Copy, Download, Headphones, History, X } from 'lucide-react'
+import { AudioLines, Check, Copy, Download, Headphones, History, Share2, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -23,12 +23,13 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
   const [copied, setCopied] = useState(false)
   const [notes, setNotes] = useState(p.notes)
   const [origin, setOrigin] = useState('')
+  const [canShare, setCanShare] = useState(false)
   const [picture, setPicture] = useState<string | null>(null)
   const [words, setWords] = useState<WordNote[]>([])
   const [looking, setLooking] = useState(false)
   const lang = tag(p.language)
   useEffect(() => {
-    setOrigin(location.origin)
+    setOrigin(location.origin); setCanShare(!!navigator.share)
     if (!p.publicId) api<{ title: string }>(`/api/pages/${p.id}/publish`).then((r) => setTitle((now) => now ?? r.title)).catch(() => setTitle((now) => now ?? ''))
   }, [p.id, p.publicId])
   // Written while the page was being read. Publishing never waits for it, and an answer that comes late is left out.
@@ -115,6 +116,7 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
         <input className="input" readOnly value={link} aria-label={t('publish.copy')} onFocus={(e) => e.target.select()} />
         <div className="foot" style={{ justifyContent: 'flex-start' }}>
           <Link className="btn solid" href={`/listen/${done}`}><Headphones aria-hidden />{t('publish.open')}</Link>
+          {canShare && <button className="btn" onClick={() => void navigator.share({ title: 'Vachan', url: link }).catch(() => {})}><Share2 aria-hidden />{t('publish.send')}</button>}
           <button className="btn" onClick={() => void navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500) })}>{copied ? <Check aria-hidden /> : <Copy aria-hidden />}<span role="status">{copied ? t('publish.copied') : t('publish.copy')}</span></button>
           <a className="btn" href={`/api/listen/${done}/epub`}><Download aria-hidden />{t('publish.epub')}</a>
         </div>

@@ -110,6 +110,8 @@ textarea.input { field-sizing: content; min-height: 3.2em; resize: vertical; lin
 .opening h1 { font: 400 clamp(1.7rem, 1.3rem + 1.7vw, 2.6rem)/1.22 var(--book); letter-spacing: -0.01em; }
 :lang(ta) .opening h1, :lang(ml) .opening h1 { font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.95rem); }
 .opening .lead { color: var(--ink-soft); max-width: 40ch; }
+.opening .first { justify-self: start; text-align: start; }
+.opening .first b { font: 400 1.15rem/1.5 var(--book); }
 .langs { display: flex; gap: 2px; margin-inline: -16px; padding-inline: 6px; overflow-x: auto; scrollbar-width: none; mask: linear-gradient(90deg, #000 88%, transparent); }
 .langs label { flex: none; }
 .langs label { position: relative; cursor: pointer; }
@@ -123,6 +125,8 @@ textarea.input { field-sizing: content; min-height: 3.2em; resize: vertical; lin
 .credit { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--s5); font-size: var(--small); color: var(--ink-soft); margin-bottom: var(--s5); }
 .credit b { font: 400 1.15rem/1.5 var(--book); color: var(--ink); }
 .leaf .more { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s6) -12px 0; }
+
+.hook { font: 400 1.2rem/1.6 var(--book); margin-bottom: var(--s4); }
 @media (min-width: 960px) {
   .home { grid-template-columns: minmax(330px, 0.62fr) 1fr; padding-bottom: 96px; }
   .opening { padding-top: var(--s7); gap: var(--s5); }
@@ -185,6 +189,11 @@ textarea.input { field-sizing: content; min-height: 3.2em; resize: vertical; lin
   .card { scroll-margin: var(--s4) 0 200px; position: absolute; inset: 0 -8px auto -8px; transform: translateY(var(--y)); max-height: none; border: 1px solid var(--line); border-top: 3px solid var(--mark); border-radius: 4px 4px 12px 12px; box-shadow: 0 18px 40px -24px rgb(20 33 61 / 0.5); animation: none; }
 }
 
+/* ---- The example ---- */
+.example .card { scroll-margin-block: var(--s4) 110px; position: static; max-height: none; border: 1px solid var(--line); border-top: 3px solid var(--mark); border-radius: 4px 4px 12px 12px; box-shadow: none; transform: none; }
+.example .margin { display: grid; align-content: start; margin-top: var(--s5); }
+@media (min-width: 1080px) { .example .margin { margin-top: 0; } }
+
 /* ---- Dialogs ---- */
 dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: var(--s5); border: 0; border-radius: 16px; background: var(--page); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(20 33 61 / 0.6); }
 dialog::backdrop { background: rgb(20 33 61 / 0.55); }
@@ -209,6 +218,7 @@ dialog h2 { font-size: 1.375rem; }
 .points li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s2); align-items: start; font: 400 1.25rem/1.7 var(--book); }
 .points svg { width: 22px; height: 22px; margin-top: 0.42em; }
 .points .missed { color: var(--ink-soft); }
+.points q { display: block; color: var(--ink); border-left: 2px solid var(--line); padding-left: 12px; margin-top: 4px; }
 .facts { display: grid; gap: var(--s2); }
 .facts li { display: flex; gap: 10px; align-items: flex-start; }
 .facts svg { flex: none; width: 20px; height: 20px; margin-top: 3px; }

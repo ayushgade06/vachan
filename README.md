@@ -2,11 +2,19 @@
 
 **Read ten minutes aloud. Someone who can't see gets the page.**
 
-Live: **https://vachan-gamma.vercel.app** · [Hear a finished page](https://vachan-gamma.vercel.app/listen/sample-idgah-hindi), no microphone needed
+**[Open the app](https://vachan-gamma.vercel.app)** · **[Watch the demo video](https://youtu.be/mKrmXc0OFkk)** · [Watch an example in the app](https://vachan-gamma.vercel.app/example) · [Hear a finished page](https://vachan-gamma.vercel.app/listen/sample-idgah-hindi)
 
-![A page being read aloud. Read words are in ink, a changed and a skipped word are marked in red.](docs/screenshots/reading.png)
+![A story is read aloud. Three words turn red: one left out, one changed, one printed wrongly. Each is settled, then the page is retold from memory.](docs/screenshots/example.webp)
+
+*The example in the app. A computer voice reads; the marks are real answers from the app, saved earlier.*
 
 Built for the Sarvam Year-End Hackathon 2026. Track: **Read More Books**.
+
+## Try it in a minute
+
+**Without a microphone.** Open the [example](https://vachan-gamma.vercel.app/example) and press Start. A computer voice reads three sentences of *Idgah* with two slips, from a page with one wrong letter. You settle the three marks and see the story told back. Then [hear a finished page](https://vachan-gamma.vercel.app/listen/sample-idgah-hindi) with your screen off, the way its listener does.
+
+**With a microphone.** Open the [app](https://vachan-gamma.vercel.app), press *Read this aloud*, and read two sentences aloud. Leave a word out on purpose. No account is needed.
 
 ## The problem
 
@@ -17,8 +25,10 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 1. **Read.** Open a sample page, photograph your own, or paste text. Read it aloud. Words take ink as you say them.
 2. **Check.** The page and your voice check each other. Vachan marks a word you skipped, a word you said differently, and a word the *scan* got wrong.
 3. **Fix.** Read that sentence again, or let a copy of your own voice say it. The copy needs your spoken permission, every sentence it speaks is labelled, and it is deleted when you publish.
-4. **Say it back.** The page is hidden and you retell it from memory. Your retelling opens the next page for the listener.
+4. **Say it back.** The page is hidden and you retell it from memory. You see what you remembered, and the book's own line for what you missed. The page comes back about 1, 3 and 9 days later, each gap longer than the last. Your retelling opens the next page for the listener.
 5. **Give it away.** Out comes a talking book: a link that works by ear and keyboard alone, and an EPUB 3 file with the voice synchronised to the text.
+
+The Hindi sample goes on for five pages of Premchand's *Idgah*, so there is a next page to want.
 
 If the photo has a picture, a computer describes it for the listener. An agent also explains up to five hard words on the page. You can correct or remove both before you publish, and both are marked as written by AI. The listener can ask about the page out loud, and an AI voice answers from that page only.
 
@@ -100,7 +110,8 @@ There are no accounts. A signed cookie marks which pages are yours. Recordings a
 - It does not catch every mistake. Numbers written as digits and words in another script are not checked.
 - Picture descriptions and word notes can be wrong. In a trial, an Odia lamp was explained as a stool. That is why the reader sees them first.
 - The page helper can be wrong too. Real calls were tried in Hindi only, with a computer voice.
-- All tests so far used recordings and computer voices. No person has yet read a full page in the finished app, and no blind listener or screen reader user has tried it.
+- One person besides the author has read a full page in the app: a college friend, in Marathi, on 27 December. They got 14 marks on six sentences, too many, and stopped at the first one without settling it. [What changed after that](docs/log.md#27-december-2026). No blind listener or screen reader user has tried it yet. All other tests used recordings and computer voices.
+- The first screen shows when a page is due again. Nothing is sent to you, so you have to open the app.
 - Each visitor can use about ₹15 of processing a day, and the whole site ₹150. The finished sample always plays.
 - One page at a time, about 6,000 characters. Photos up to 4 MB.
 - You must have the right to share a page. The app asks, but cannot check.

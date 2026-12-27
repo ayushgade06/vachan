@@ -65,3 +65,16 @@
 | The button says "Check 3 red marks", not "3 to settle" | "Settle" did not say what the button opens |
 
 Ten marks on six sentences is still a lot. The three changes in wording were made before the recording. The new lines were translated by Sarvam 105B, like the rest of the interface, and no speaker of the languages has reviewed them.
+
+**Later the same day.**
+
+| Change | Why |
+|---|---|
+| An example that needs no microphone (`/example`) | Many people who open the link cannot or will not read aloud there and then. They saw a promise, not the product |
+| Pages come back after about 1, 3 and 9 days (`lib/due.ts`) | The track asks for books read *and remembered*. One retelling, right after reading, helps less than several with growing gaps. The gap is worked out from two dates we already stored, so the database did not change |
+| A missed point shows the book's own line | "You missed this" gives nothing to remember it by |
+| Three more pages of *Idgah*, five in all, and a question above the first page | One page is a trial. A story gives a reason to read the next. Three printing mistakes in the Wikisource text were corrected; they are listed in `lib/samples.json` |
+| A share button after publishing, and a picture for shared links | The link is meant to be sent to someone |
+| The app stays at ten languages | Sarvam hears 23, but speaks 11. In the others the listener would get no spoken title or notices, and we could not check the marks |
+
+The new lines on screen were translated by Sarvam 105B. The app's name came out misspelled in eight languages and was corrected by hand.

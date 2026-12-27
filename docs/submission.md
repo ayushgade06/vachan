@@ -5,6 +5,8 @@
 **Tagline:** Read ten minutes aloud. Someone who can't see gets the page.
 **Live:** https://vachan-gamma.vercel.app
 **Code:** https://github.com/ayushgade06/vachan
+**Demo video:** https://youtu.be/mKrmXc0OFkk
+**Example without a microphone:** https://vachan-gamma.vercel.app/example
 **Finished sample:** https://vachan-gamma.vercel.app/listen/sample-idgah-hindi
 
 ## Short description
@@ -17,7 +19,7 @@ Reading resolutions fail because nobody is waiting. Vachan gives your reading a 
 
 Open a sample page or photograph your own, and read it aloud. Words take ink as you say them. The page and your voice act as two witnesses: where they differ, Sarvam Prism judges whether you slipped or the scan is wrong. You decide; the text never changes by itself.
 
-A slip can be read again, or spoken by a copy of your own voice. That needs your spoken permission with three random words, is labelled everywhere, and is deleted when you publish. Then you retell the page from memory, and your retelling opens the next page.
+A slip can be read again, or spoken by a copy of your own voice. That needs your spoken permission with three random words, is labelled everywhere, and is deleted when you publish. Then you retell the page from memory. The page comes back about 1, 3 and 9 days later, so the book stays with you, and your retelling opens the next page.
 
 The result is a listener page built for ears and keyboard, and an EPUB 3 book with synchronised audio. A page has gone the whole way in ten Indian languages. Accuracy was measured on real voices in Hindi and Marathi, and the misses are published too.
 
@@ -26,7 +28,8 @@ The result is a listener page built for ears and keyboard, and an EPUB 3 book wi
 - Follows your reading word by word and marks differences about a second after you pause
 - Tells reader slips from scanning mistakes
 - Repairs a sentence in your own voice, with consent
-- Recap from memory, compared with key points quoted from the page
+- An example that shows every step without a microphone
+- Recap from memory, compared with key points quoted from the page, and asked again after 1, 3 and 9 days
 - Listener page with spoken notices, sentence steps, speed and voice notes back
 - EPUB 3 with synchronised audio, passing EPUBCheck
 - Eleven Sarvam products, each with a job (table in the README)
@@ -60,6 +63,6 @@ Rehearse once with the same page. If the live site is slow on the day, the finis
 - [ ] Read one full page yourself, start to finish
 - [ ] At least 200 Sarvam credits left
 - [x] Repository public
-- [ ] Video public, with captions
+- [x] Video public
 - [ ] Track set to Read More Books, with the email used on Luma
 - [ ] Final form from Discord sent by 3 PM on 29 December

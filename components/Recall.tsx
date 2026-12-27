@@ -3,6 +3,7 @@ import { tag } from '@/lib/languages'
 import { Check, Circle, Mic, Square } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import type { Key } from '@/lib/i18n-client'
 import type { Lang } from '@/lib/languages'
 import { api, useSay, useSound, useT } from './client'
 import { PlayButton } from './Cards'
@@ -11,7 +12,7 @@ import { useMic, wavFile } from './useMic'
 type Told = { text: string; points: { point: string; quote: string; covered: boolean }[] }
 const LIMIT = 60
 
-export function Recall({ id, language, initial, next, toPublish }: { id: string; language: Lang; initial: Told | null; next: string; toPublish: boolean }) {
+export function Recall({ id, language, initial, next, then }: { id: string; language: Lang; initial: Told | null; next: string; then: Key }) {
   const t = useT(), say = useSay(), mic = useMic(), sound = useSound()
   const [told, setTold] = useState(initial)
   const [version, setVersion] = useState(0)
@@ -54,14 +55,15 @@ export function Recall({ id, language, initial, next, toPublish }: { id: string;
             <span className="foot" style={{ justifyContent: 'flex-start' }}><PlayButton sound={sound} src={`/api/pages/${id}/recap?audio&v=${version}`}>{t('desk.play')}</PlayButton><button className="btn quiet danger" onClick={() => void remove()}>{t('recall.remove')}</button></span>
           </section>
           {covered.length > 0 && <section className="stack" style={{ gap: 8 }}><h2>{t('recall.covered')}</h2><ul className="points" lang={lang}>{covered.map((p) => <li key={p.point}><Check aria-hidden />{p.point}</li>)}</ul></section>}
-          {missed.length > 0 && <section className="stack" style={{ gap: 8 }}><h2>{t('recall.missed')}</h2><ul className="points" lang={lang}>{missed.map((p) => <li key={p.point} className="missed"><Circle aria-hidden />{p.point}</li>)}</ul></section>}
+          {missed.length > 0 && <section className="stack" style={{ gap: 8 }}><h2>{t('recall.missed')}</h2><ul className="points" lang={lang}>{missed.map((p) => <li key={p.point} className="missed"><Circle aria-hidden /><span>{p.point}<q>{p.quote}</q></span></li>)}</ul></section>}
+          <p className="hint">{t('recall.later')}</p>
         </div>
       )}
       <div className="dock">
         <p className={`say${problem ? ' problem' : ''}`} role="status">{problem || (busy ? t('recall.thinking') : '')}{mic.state === 'on' && <span aria-hidden style={{ fontVariantNumeric: 'tabular-nums' }}>{left}</span>}</p>
         <div className="row">
           {mic.state === 'on' ? <button className="btn solid rec" ref={mic.meter} onClick={mic.stop}><Square aria-hidden fill="currentColor" />{t('recall.done')}</button>
-            : told ? <><button className="btn" onClick={() => void tell()}><Mic aria-hidden />{t('recall.again')}</button><Link className="btn solid" href={next}>{toPublish ? t('recall.next') : t('desk.start')}</Link></>
+            : told ? <><button className="btn" onClick={() => void tell()}><Mic aria-hidden />{t('recall.again')}</button><Link className="btn solid" href={next}>{t(then)}</Link></>
               : <><Link className="btn quiet" href={next}>{t('recall.skip')}</Link><button className={`btn solid${busy ? ' busy' : ''}`} aria-busy={busy} disabled={busy || mic.state === 'asking'} onClick={() => void tell()}><Mic aria-hidden />{busy ? t('recall.thinking') : t('recall.start')}</button></>}
         </div>
       </div>

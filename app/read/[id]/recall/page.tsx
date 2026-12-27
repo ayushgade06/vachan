@@ -13,7 +13,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <>
       <Mast ui={await uiLanguage()} />
-      <Recall id={id} language={page.language} initial={(told as never) ?? null} next={next && /^[0-9a-f-]{36}$/.test(next) ? `/read/${next}` : `/read/${id}/publish`} toPublish={!next} />
+      <Recall id={id} language={page.language} initial={(told as never) ?? null} {...(next && /^[0-9a-f-]{36}$/.test(next) ? { next: `/read/${next}`, then: 'desk.start' } : page.status === 'published' ? { next: '/', then: 'app.home' } : { next: `/read/${id}/publish`, then: 'recall.next' })} />
     </>
   )
 }

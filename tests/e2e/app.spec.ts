@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { db } from '../../lib/db.ts'
 import samples from '../../lib/samples.json' with { type: 'json' }
 import { displayWords, splitSentences } from '../../lib/text.ts'
 import { silence } from '../../lib/wav.ts'
@@ -348,3 +349,64 @@ for (const lang of ['hi', 'mr', 'bn', 'ta', 'te', 'kn', 'ml', 'gu', 'pa', 'od'])
     expect(errors).toEqual([])
   })
 }
+
+test('the example shows every step without a microphone, and calls nothing', async ({ page }) => {
+  const errors = faults(page), calls: string[] = []
+  page.on('request', (r) => { if (/\/api\//.test(r.url())) calls.push(r.url()) })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Watch an example, no microphone' }).click()
+  await axe(page)
+  await page.getByRole('button', { name: 'Start the example' }).click()
+  await expect(page.locator('.w.inking').first()).toBeVisible()
+  await expect(page.getByText('All three were noticed.')).toBeVisible({ timeout: 40_000 })
+  await expect(page.locator('.mk')).toHaveCount(3)
+  await axe(page)
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `sideways scrolling at ${width}`).toBeLessThanOrEqual(0)
+  }
+  await page.getByRole('button', { name: 'Hear that moment' }).click()
+  for (const left of [2, 1]) {
+    await page.getByRole('button', { name: 'Hear the sentence read again' }).click()
+    await expect(page.locator('.mk')).toHaveCount(left, { timeout: 15_000 })
+  }
+  await page.getByRole('button', { name: /^The page is wrong: use/ }).click()
+  await expect(page.getByText('Every word matches the page.')).toBeVisible()
+  await expect(page.locator('.sheet')).toContainText('कुछ अजीब रौनक')
+  await page.getByRole('button', { name: 'Next: say it back' }).click()
+  await expect(page.locator('.points li')).toHaveCount(5)
+  await axe(page)
+  await page.getByRole('link', { name: 'Read a page yourself' }).click()
+  await expect(page.getByRole('button', { name: 'Read this aloud' })).toBeVisible()
+  expect(calls).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('the example goes on when its sound cannot be played', async ({ page }) => {
+  await page.route('**/help/example-*.mp3', (r) => r.abort())
+  await page.goto('/example')
+  await page.getByRole('button', { name: 'Start the example' }).click()
+  await expect(page.getByText('All three were noticed.')).toBeVisible()
+  await expect(page.locator('.mk')).toHaveCount(3)
+})
+
+test('a page comes back on a later day, with the book’s own line for what was missed', async ({ page }) => {
+  await openPage(page)
+  const id = page.url().split('/').at(-1)!
+  const points = [{ point: 'ईद आयी है।', quote: 'आज ईद आयी है', covered: true }, { point: 'गाँव में हलचल है।', quote: 'गाँव में कितनी हलचल है', covered: false }]
+  const told = (days: number) => db()`insert into recaps (page_id, audio_key, text, points, created_at) values (${id}, 'recaps/none.mp3', 'ईद आयी है।', ${JSON.stringify(points)}::jsonb, now() - make_interval(days => ${days}))
+    on conflict (page_id) do update set created_at = excluded.created_at`
+  const again = page.getByRole('link', { name: /^Time to remember/ })
+  await told(0)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Your pages' })).toBeVisible()
+  await expect(again).toHaveCount(0) // said back today
+  await told(2)
+  await page.reload()
+  await axe(page)
+  await again.click()
+  await expect(page.locator('.points .missed q')).toHaveText('गाँव में कितनी हलचल है')
+  await expect(page.getByText('comes back on your first screen tomorrow')).toBeVisible()
+  await axe(page)
+  await page.request.delete(`/api/pages/${id}`)
+})
