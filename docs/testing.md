@@ -2,7 +2,7 @@
 
 | What | Command | Covers |
 |---|---|---|
-| Logic, 59 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept |
+| Logic, 66 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept |
 | Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. Uses the real database |
 | Browser, 21 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |

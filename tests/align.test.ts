@@ -72,7 +72,8 @@ test('edit distance is a share of the longer word', () => {
 
 const SAME: [Lang, string, string][] = [
   ['hi-IN', 'हिन्दी', 'हिंदी'], ['hi-IN', 'आयी', 'आई।'], ['hi-IN', 'गये,', 'गए'], ['hi-IN', 'चाँद', 'चांद'], ['hi-IN', 'ज़मीन', 'जमीन'],
-  ['mr-IN', 'केलें', 'केले'], ['mr-IN', 'नाहीं', 'नाही'], ['bn-IN', 'চাঁদ', 'চাংদ'], ['ml-IN', 'അവൻ', 'അവന്‍'],
+  ['mr-IN', 'केलें', 'केले'], ['mr-IN', 'नाहीं', 'नाही'], ['mr-IN', 'करायाचें !', 'करायचे'], ['mr-IN', 'म्हणायाचे.', 'म्हणायचे'],
+  ['mr-IN', 'या', 'ह्या'], ['mr-IN', 'यांना', 'ह्यांना'], ['mr-IN', 'नांव', 'नाव'], ['mr-IN', 'माटेगांवकर,', 'माटेगावकर'], ['bn-IN', 'চাঁদ', 'চাংদ'], ['ml-IN', 'അവൻ', 'അവന്‍'],
   ['pa-IN', 'ਸਿੰਘ', 'ਸਿਂਘ'], ['te-IN', 'అందం', 'అన్దం'], ['hi-IN', '१९३६', '1936'],
 ]
 for (const [lang, a, b] of SAME) test(`${a} and ${b} fold together`, () => assert.equal(norm(a, lang), norm(b, lang)))
@@ -80,6 +81,10 @@ test('real differences survive folding', () => {
   assert.notEqual(norm('है', 'hi-IN'), norm('हैं', 'hi-IN'))
   assert.notEqual(norm('ये', 'hi-IN'), norm('ए', 'hi-IN'))
   assert.notEqual(norm('পড়া', 'bn-IN'), norm('পরা', 'bn-IN'))
+  for (const [x, y] of [['रोगांवर', 'रोगावर'], ['भावांवर', 'भावावर'], ['गायचा', 'गायीचा'], ['आम्ही', 'आम्हाला'], ['म्हणायचे', 'म्हणण्याचे'], ['एवढ्यांचे', 'एवढ्याचे'], ['हया', 'या']]) assert.notEqual(norm(x, 'mr-IN'), norm(y, 'mr-IN'), x)
+})
+test('an old spelling in an old book earns no mark', () => {
+  assert.equal(states(align(['आग्रहहि', 'करायचे', 'नाहीत'], say('आग्रही करायचे नाहीत'), 0, 'mr-IN')), '0:ok 1:ok 2:ok')
 })
 
 const SPLIT: [string, number][] = [

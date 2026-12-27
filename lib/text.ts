@@ -67,6 +67,11 @@ const FOLDS: Record<string, [RegExp, string][]> = {
     [/[़ः]/gu, ''],
     [/ं$/u, ''], // older print: केलें = केले, नाहीं = नाही
     [/(?<=..ा)ं(?=त$)/u, ''], // older print: शेतांत = शेतात. Speech does not tell them apart either.
+    // Found when a first-time reader got 14 marks on one old page (docs/log.md, 27 December).
+    [/(?<=ाय)ा(?=च[ािीेो]?$)/u, ''], // older print: करायाचें = करायचे
+    [/^ह्य(?=ा)/u, 'य'], // two spellings of one word: ह्या = या, ह्यांना = यांना
+    [/हह(?=[िी]$)/u, 'ह'], // आग्रहहि is spoken like आग्रही
+    [/^([नगधपठज]ा)ं(?=व)/u, '$1'], [/(?<=गा)ं(?=वकर$)/u, ''], // older print: नांव = नाव, माटेगांवकर. Not रोगांवर, where the dot means many
     [/ऑ/gu, 'ओ'], [/ॉ/gu, 'ो'], [/[ॲअ]ॅ?/gu, 'अ'], [/ॅ/gu, 'े'],
   ],
   bn: [[/ৎ/gu, 'ত্'], [/ঃ/gu, '']],

@@ -49,12 +49,19 @@
 
 ## 27 December 2026
 
-A college friend of the author tried the app. They liked seeing the words fill in, and reading one sentence again instead of the whole page. They did not know what to do when a word turned red.
+**First-time reader.** A college friend of the author read the Marathi sample page aloud, on the live site, in one recorded take. The page was opened for them. They read all six sentences and got 14 marks. They stopped at the first mark without settling it.
+
+| Marks | What they were |
+|---|---|
+| 4 | Old or second spellings of the word they said: म्हणायाचे, करायाचें, आग्रहहि, and या heard as ह्या |
+| 10 | Slips, words heard wrongly, or one place name that was split in two and refused as "not this page" |
 
 | Change | Why |
 |---|---|
-| While reading, the first red mark changes the line under the page to "Keep reading. You can fix the red marks after you stop." | It still said only "Listening", at the moment the word turned red |
+| Five Marathi spelling rules in `lib/text.ts` | The same reading, replayed, now gets 10 marks instead of 14. The accuracy tables did not change, but their sentences are modern, so they test only that no slip is hidden |
+| रोगांवर and रोगावर stay different | The dot is old spelling in गांव, but means "many" here. The rule covers only a few words |
+| While reading, the first red mark changes the line under the page to "Keep reading. You can fix the red marks after you stop." | It still said only "Listening" when a word turned red |
 | After stopping, the line says some words differ from the page and to tap a red mark | It gave only the number of sentences read |
 | The button says "Check 3 red marks", not "3 to settle" | "Settle" did not say what the button opens |
 
-The new lines were translated by Sarvam 105B, like the rest of the interface. No speaker of the languages has reviewed them.
+Ten marks on six sentences is still a lot. The three changes in wording were made before the recording. The new lines were translated by Sarvam 105B, like the rest of the interface, and no speaker of the languages has reviewed them.
