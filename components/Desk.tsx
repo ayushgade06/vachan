@@ -207,7 +207,7 @@ export function Desk({ initial, askAbout }: { initial: PageView; askAbout: strin
 
       <div className="dock">
         <p className={`say${failed || (note?.bad && !mark) ? ' problem' : ''}`} role="status">
-          {priming ? t('desk.askMic') : failed ? `${failed} ${t('desk.unsent')}` : note && !mark ? note.text : mic.state === 'asking' ? '' : mic.state === 'on' ? (again ? t('again.ready') : t('desk.listening')) : waiting ? t('desk.catching') : allRead && !marks.length ? t('desk.clean') : read ? t('desk.progress', { n: read, total: page.sentences.length }) : ''}
+          {priming ? t('desk.askMic') : failed ? `${failed} ${t('desk.unsent')}` : note && !mark ? note.text : mic.state === 'asking' ? '' : mic.state === 'on' ? t(again ? 'again.ready' : marks.length ? 'desk.marksLater' : 'desk.listening') : waiting ? t('desk.catching') : allRead && !marks.length ? t('desk.clean') : read ? `${t('desk.progress', { n: read, total: page.sentences.length })}${marks.length && !card ? `. ${t('desk.marksHint')}` : ''}` : ''}
         </p>
         <div className="row">
           {priming ? (
