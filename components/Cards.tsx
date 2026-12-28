@@ -69,7 +69,7 @@ export function SentenceCard({ pageId, sentence, sound, recording, checking, lan
   )
 }
 
-/** The line of the photo where this word was printed. The scan gives a box per paragraph, so the line is estimated from the text before it. */
+/** The line of the photo where this word was printed. The line is estimated from the text before it. Pages added before 28 December 2026 have one box for a whole paragraph. */
 function Crop({ page, sentence, word }: { page: PageView; sentence: SentenceView; word: number }) {
   const t = useT()
   const [top, setTop] = useState<number | null>(null)
@@ -81,7 +81,7 @@ function Crop({ page, sentence, word }: { page: PageView; sentence: SentenceView
     <figure>
       <div style={{ position: 'relative', height: 92, overflow: 'hidden', border: '1px solid var(--line)', borderRadius: 6, background: '#fff' }}>
         <img src={`/api/pages/${page.id}/photo`} alt="" style={{ position: 'absolute', maxWidth: 'none', width: `${100 / (x1 - x0)}%`, left: `${(-100 * x0) / (x1 - x0)}%`, top: top ?? 0, visibility: top === null ? 'hidden' : 'visible' }}
-          onLoad={(e) => { const h = e.currentTarget.offsetHeight, y = (y0 + ((before + 0.5) / all) * (y1 - y0)) * h; setTop(Math.min(6 - y0 * h, Math.max(46 - y, 86 - y1 * h))) }} />
+          onLoad={(e) => { const h = e.currentTarget.offsetHeight, y = (y0 + ((before + 0.5) / all) * (y1 - y0)) * h; setTop(Math.min(0, 46 - y)) }} />
       </div>
       <figcaption className="hint">{t('mark.photo')}</figcaption>
     </figure>

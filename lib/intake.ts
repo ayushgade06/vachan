@@ -13,17 +13,23 @@ export function blocksToSentences(all: Block[]) {
   for (const b of blocks) {
     const sentences = splitSentences(plain(b.text))
     if (!sentences.length) continue
+    // The scan gives one box per paragraph. Each sentence keeps its own share of the height, so removing another sentence cannot move it.
+    const all = sentences.reduce((n, s) => n + s.length + 1, 0)
+    let before = 0
     // A paragraph that was cut by a column or a figure carries on into the next block.
     const last = out.at(-1)
     if (last && !/[।॥.?!:]["'”’)]*$/u.test(last.text) && /paragraph/i.test(b.tag) && last.paragraph === paragraph - 1 && last.text.length > 60) {
+      before += sentences[0].length + 1
       last.text += ' ' + sentences.shift()
       paragraph--
     }
-    for (const text of sentences) out.push({ text, paragraph, box: b.box })
+    for (const text of sentences) out.push({ text, paragraph, box: b.box && slice(b.box, before / all, (before += text.length + 1) / all) })
     paragraph++
   }
   return out
 }
+
+const slice = ([x0, y0, x1, y1]: NonNullable<Block['box']>, from: number, to: number): NonNullable<Block['box']> => [x0, y0 + from * (y1 - y0), x1, y0 + to * (y1 - y0)]
 
 /** Removes markup, and rejoins words that were hyphenated at the end of a printed line. */
 export function plain(s: string): string {

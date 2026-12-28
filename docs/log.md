@@ -78,3 +78,11 @@ Ten marks on six sentences is still a lot. The three changes in wording were mad
 | The app stays at ten languages | Sarvam hears 23, but speaks 11. In the others the listener would get no spoken title or notices, and we could not check the marks |
 
 The new lines on screen were translated by Sarvam 105B. The app's name came out misspelled in eight languages and was corrected by hand.
+
+## 28 December 2026
+
+| Change | Why |
+|---|---|
+| Each sentence keeps its own part of the photo (`lib/intake.ts`) | A mark shows the printed line it came from. The scan gives one box per paragraph, and the line was worked out from the sentences still on the page. After "Stop the page here", the picture showed lines from much further down. Checked on a scanned page of *Idgah* with four sentences: all four pictures were wrong before and hold the right line now |
+
+Pages photographed before today keep the old boxes. Sample pages have no photo, so they were never affected.

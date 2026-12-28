@@ -89,6 +89,8 @@ test('page furniture is dropped and hyphenated line ends are joined', () => {
   const out = blocksToSentences([{ text: 'भाग तीन', tag: 'header', order: 0, box }, { text: 'ईद-\nगाह जाने की तैयारी है। सब खुश हैं।', tag: 'paragraph', order: 1, box }, { text: '12', tag: 'page-number', order: 2, box }])
   assert.deepEqual(out.map((s) => s.text), ['ईदगाह जाने की तैयारी है।', 'सब खुश हैं।'])
   assert.equal(plain('<p>a &amp; b</p>'), 'a & b')
+  assert.deepEqual([out[0].box?.[1], out.at(-1)!.box?.[3]], [0, 1])
+  assert.equal(out[0].box?.[3], out[1].box?.[1], 'each sentence has its own part of the paragraph')
   assert.equal(blocksToSentences([{ text: 'पहला वाक्य है।', tag: 'table', order: 0, box }]).length, 1, 'prose tagged as a table is kept')
 })
 test('files are known by their bytes, not their names', () => {
