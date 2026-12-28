@@ -16,6 +16,16 @@ Built for the Sarvam Year-End Hackathon 2026. Track: **Read More Books**.
 
 **With a microphone.** Open the [app](https://vachan-gamma.vercel.app), press *Read this aloud*, and read two sentences aloud. Leave a word out on purpose. No account is needed.
 
+## The five judging questions, and where to look
+
+| Question | Where to look |
+|---|---|
+| Does it work? | The [example](https://vachan-gamma.vercel.app/example) in a minute, a [finished page](https://vachan-gamma.vercel.app/listen/sample-idgah-hindi), and [what is tested](docs/testing.md) |
+| Sarvam depth | [Which Sarvam product does what](#which-sarvam-product-does-what), with the file for each. Without Saaras and Prism there is no app |
+| Usefulness | [The problem](#the-problem). You read, you say it back after 1, 3 and 9 days, and someone who can't see gets the page |
+| Originality | [What is new here](#what-is-new-here): the page and the voice check each other |
+| Polish | Eleven interface languages, keyboard and screen reader checks on every main screen, [measured accuracy](docs/accuracy.md) and an honest list of [limits](#limits) |
+
 ## The problem
 
 Reading resolutions fail because nobody is waiting for you to read. Meanwhile, people who are blind or have low vision wait for books, above all in Indian languages. Volunteers do read books aloud for them, but a recording has to be checked against the page, and a scan of the page has errors of its own.
@@ -25,7 +35,7 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 1. **Read.** Open a sample page, photograph your own, or paste text. Read it aloud. Words take ink as you say them.
 2. **Check.** The page and your voice check each other. Vachan marks a word you skipped, a word you said differently, and a word the *scan* got wrong.
 3. **Fix.** Read that sentence again, or let a copy of your own voice say it. The copy needs your spoken permission, every sentence it speaks is labelled, and it is deleted when you publish.
-4. **Say it back.** The page is hidden and you retell it from memory. You see what you remembered, and the book's own line for what you missed. The page comes back about 1, 3 and 9 days later, each gap longer than the last. Your retelling opens the next page for the listener.
+4. **Say it back.** The page is hidden and you retell it from memory. You see what you remembered, and the book's own line for what you missed. The page comes back about 1, 3 and 9 days later, each gap longer than the last. Your retelling opens the next page for the listener. Your shelf counts the days you read in a row.
 5. **Give it away.** Out comes a talking book: a link that works by ear and keyboard alone, and an EPUB 3 file with the voice synchronised to the text.
 
 The Hindi sample goes on for five pages of Premchand's *Idgah*, so there is a next page to want.
@@ -48,15 +58,16 @@ If the photo has a picture, a computer describes it for the listener. An agent a
 | Saaras v4 | Hears each word, with its time, exactly as spoken | [app/api/pages/[id]/segments/route.ts](app/api/pages/%5Bid%5D/segments/route.ts) |
 | Sarvam Prism | Judges whose mistake it is, and what the recap covered | [lib/verdict.ts](lib/verdict.ts) |
 | Sarvam 105B | Suggests the title and key points, each backed by a quote found on the page | [lib/insights.ts](lib/insights.ts) |
-| Voice cloning | Repairs a sentence in the reader's voice | [lib/repair.ts](lib/repair.ts) |
+| Content Studio (voice cloning) | Repairs a sentence in the reader's voice | [lib/repair.ts](lib/repair.ts) |
 | Bulbul | Speaks titles, notices and help to the listener | [lib/publish.ts](lib/publish.ts), [scripts/make-help.ts](scripts/make-help.ts) |
 | Dictate | Cleans up the spoken recap | [app/api/pages/[id]/recap/route.ts](app/api/pages/%5Bid%5D/recap/route.ts) |
 | Token Factory (Gemma 4) | Says whether a photographed page has a picture, and describes it | [lib/notes.ts](lib/notes.ts) |
 | Managed Agents | Finds hard words, looks them up on Wikipedia and Wiktionary, and explains them | [lib/word-agent.ts](lib/word-agent.ts), [scripts/agent.ts](scripts/agent.ts) |
 | Voice Agents | Lets a listener ask about the page out loud. It answers from that page only | [components/call.ts](components/call.ts), [talk/route.ts](app/api/listen/%5BpublicId%5D/talk/route.ts) |
+| Cowork | An agent there can find you a page, check a reading and ask you about a page on later days, through [Vachan's connector](cowork/README.md) | [app/api/mcp/route.ts](app/api/mcp/route.ts), [lib/connector.ts](lib/connector.ts) |
 | Mayura | Translates a listener's note for the reader | [app/api/listen/[publicId]/notes/route.ts](app/api/listen/%5BpublicId%5D/notes/route.ts) |
 
-All calls go through [lib/sarvam.ts](lib/sarvam.ts), on the server only.
+Calls to Sarvam go through [lib/sarvam.ts](lib/sarvam.ts), on the server only. Cowork works the other way round: it calls Vachan.
 
 ## How accurate it is
 
@@ -111,7 +122,7 @@ There are no accounts. A signed cookie marks which pages are yours. Recordings a
 - Picture descriptions and word notes can be wrong. In a trial, an Odia lamp was explained as a stool. That is why the reader sees them first.
 - The page helper can be wrong too. Real calls were tried in Hindi only, with a computer voice.
 - One person besides the author has read a full page in the app: a college friend, in Marathi, on 27 December. They got 14 marks on six sentences, too many, and stopped at the first one without settling it. [What changed after that](docs/log.md#27-december-2026). No blind listener or screen reader user has tried it yet. All other tests used recordings and computer voices.
-- The first screen shows when a page is due again. Nothing is sent to you, so you have to open the app.
+- The first screen shows when a page is due again. The app sends you nothing. A scheduled task in [Cowork](cowork/README.md) can remind you, but you have to set it up.
 - Each visitor can use about ₹15 of processing a day, and the whole site ₹150. The finished sample always plays.
 - One page at a time, about 6,000 characters. Photos up to 4 MB.
 - You must have the right to share a page. The app asks, but cannot check.

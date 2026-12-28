@@ -29,6 +29,8 @@
   "home.delete": "Delete this page",
   "home.deleteAsk": "Delete this page and all its recordings? Its listeners will lose it too.",
   "home.next": "Read the next page",
+  "home.streak": "Days read in a row: {n}",
+  "home.cowork": "Plan your reading with Sarvam Cowork",
   "add.title": "Add a page",
   "add.photo": "Take or choose a photo",
   "add.photoHint": "One page, flat and well lit. JPEG, PNG or PDF, up to 4 MB.",

@@ -2,9 +2,9 @@
 
 | What | Command | Covers |
 |---|---|---|
-| Logic, 68 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back |
+| Logic, 76 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector |
 | Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. Uses the real database |
-| Browser, 24 tests | `npm run test:e2e` | Below |
+| Browser, 25 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |
 | Ten languages | `node --env-file=.env scripts/walk.ts <site> hi1,mr1,… --repair --recap` | A page in each language from reading to talking book, voice repair included |
 | EPUB | [EPUBCheck](https://github.com/w3c/epubcheck) 5.3.0 | Two sample books, a Marathi one and one with notes: no errors or warnings |
@@ -27,7 +27,8 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 11. The voice helper, with Sarvam's side played by the test: the page text and the microphone are sent, speech is played, hanging up turns the microphone off, and a failure or a blocked microphone says so.
 
 12. The example at `/example`, from start to recap: axe on each step, no request to our API, and no sideways scrolling at 320, 390 and 768 pixels. It also goes on when its sound cannot be played (two tests).
-13. A page told back two days ago is offered again on the first screen, one told back today is not, and a missed point shows the book's own line. The test writes the retelling into the database, because no one can wait two days.
+13. A page told back two days ago is offered again on the first screen, one told back today is not, and a missed point shows the book's own line. The test writes the retelling into the database, because no one can wait two days. It also checks the count of days read in a row.
+14. The Cowork page, a link that opens the first screen in a chosen language, and the connector over HTTP.
 
 ## How the example was made
 

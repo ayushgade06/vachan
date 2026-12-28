@@ -32,7 +32,9 @@ The result is a listener page built for ears and keyboard, and an EPUB 3 book wi
 - Recap from memory, compared with key points quoted from the page, and asked again after 1, 3 and 9 days
 - Listener page with spoken notices, sentence steps, speed and voice notes back
 - EPUB 3 with synchronised audio, passing EPUBCheck
-- Eleven Sarvam products, each with a job (table in the README)
+- A connector for Sarvam Cowork, so an agent can find a page, check a reading and ask about a page later
+- A count of days read in a row
+- Twelve uses of Sarvam, each with a job (table in the README)
 
 ## Demo, 90 seconds
 

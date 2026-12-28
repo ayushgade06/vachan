@@ -1,0 +1,26 @@
+# Vachan in Sarvam Cowork
+
+A reading resolution needs someone who asks every day. This connector lets a [Sarvam Cowork](https://indus.sarvam.ai/indus) agent be that someone.
+
+The connector is an MCP server at `https://vachan-gamma.vercel.app/api/mcp`. Code: [app/api/mcp/route.ts](../app/api/mcp/route.ts) and [lib/connector.ts](../lib/connector.ts). Tests: [tests/connector.test.ts](../tests/connector.test.ts).
+
+| Tool | What it does |
+|---|---|
+| `find_page` | A page to read aloud today, in any of the ten languages: the book, a question that makes you want to read it, the first sentence, and a link that opens it |
+| `check_reading` | Compares a printed page with a transcript of someone reading it. Lists words left out, changed and added, with the same matching code as the app |
+| `open_page` | The text and hard words of a published page, from its listening link, and the days to say it back: after 1, 3 and 9 days |
+
+The tools only read. No model runs in them, they cost no credits and they store nothing. `open_page` needs the listening link, which only the reader and the people they sent it to have.
+
+## Set it up
+
+1. Open [Cowork](https://indus.sarvam.ai/indus), then **Connectors**, and add a custom MCP server.
+2. Name it **Vachan**, paste `https://vachan-gamma.vercel.app/api/mcp` and choose no sign-in.
+3. Sarvam reviews every new connector. Its tools may stay blocked until that is done.
+4. To make an agent, use [SKILL.md](SKILL.md) as its skill.
+
+## Try it
+
+- "Find me a page to read in Marathi today."
+- "Ask me about this page, one question at a time: https://vachan-gamma.vercel.app/listen/sample-idgah-hindi"
+- As a scheduled task, every evening: "Use Vachan. Find me a Hindi page to read. Send me the question and the link."

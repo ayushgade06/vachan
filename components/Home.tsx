@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
+import { BookOpen, CalendarCheck, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import { api, useSay, useT } from './client'
 type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string; hook: { lang: string; text: string } | null }
 export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; due: boolean }
 
-export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string }) {
+export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, streak }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; streak: number }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [lang, setLang] = useState(startIn)
   const [picked, setPicked] = useState(startIn) // shown as chosen at once; the page follows when its typeface is ready
@@ -51,6 +51,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }:
         <p className="lead">{t('home.lead')} {t('home.remember')}</p>
         <Link className="btn first" href="/example"><Play aria-hidden />{t('home.example')}</Link>
         {again && <Link className="btn first" href={`/read/${again.id}/recall`}><History aria-hidden /><span>{t('home.due')} <b lang={tag(again.language)}>{named(again)}</b></span></Link>}
+        <p><Link href="/cowork">{t('home.cowork')}</Link></p>
         <fieldset>
           <legend className="hint" style={{ marginBottom: 4 }}>{t('home.choose')}</legend>
           <div className="langs">
@@ -86,7 +87,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }:
         </div>
       </section>
 
-      {shelf.length > 0 && <Shelves shelf={shelf} />}
+      {shelf.length > 0 && <Shelves shelf={shelf} streak={streak} />}
 
       <div className="dock">
         <p className={`say${problem ? ' problem' : ''}`} role="status">{problem}</p>
@@ -104,7 +105,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn }:
 
 const named = (p: Shelf) => p.title || p.book_title || p.first?.slice(0, 60) || LANGUAGES[p.language].name
 
-function Shelves({ shelf }: { shelf: Shelf[] }) {
+function Shelves({ shelf, streak }: { shelf: Shelf[]; streak: number }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [asking, setAsking] = useState<string | null>(null)
   const [problem, setProblem] = useState('')
@@ -114,6 +115,7 @@ function Shelves({ shelf }: { shelf: Shelf[] }) {
   return (
     <section className="shelf" aria-labelledby="shelf">
       <h2 id="shelf">{t('app.pages')}</h2>
+      {streak > 0 && <p className="habit"><CalendarCheck aria-hidden />{t('home.streak', { n: streak })}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       <ul>
         {shelf.map((p) => (

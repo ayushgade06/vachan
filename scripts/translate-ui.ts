@@ -19,6 +19,7 @@ const files = Object.fromEntries(LANGS.filter((l) => !only.length || only.includ
 // Meanings that a short English string leaves open.
 const NOTES: Record<string, string> = {
   'home.opening': 'shown while the page is being opened', 'desk.catching': 'shown while the app writes down the speech', 'desk.marks': 'button: look at the n places marked in red', 'desk.oneMark': 'button: look at the one place marked in red', 'desk.marksHint': 'a red mark is a place where the reading and the page differ; tap = touch', 'desk.recall': 'retell the page from memory',
+  'home.streak': 'how many days, one after another, the user has read aloud', 'home.cowork': 'Sarvam Cowork is a product name; write the name in the local script',
   'recall.title': 'retell the page from memory', 'mark.says': 'heading above the printed word', 'mark.heard': 'heading above the word the app heard', 'mark.keep': 'the reader insists they read it correctly', 'mark.leave': 'keep the extra word',
   'mark.repairing': 'shown while working', 'again.before': 'the recording before the fix', 'again.after': 'the recording after the fix', 'publish.working': 'shown while the talking book is being made', 'publish.recap': 'the recap is played before the next page',
   'publish.reader': 'the person who read the page aloud', 'listen.play': 'start the audio', 'listen.position': 'sentence n out of total', 'listen.seek': 'slider that moves through the audio', 'listen.skipPreviously': 'jump over the recap, straight to the main page',

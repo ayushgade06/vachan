@@ -23,6 +23,7 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `POST /api/listen/:publicId/notes` | anyone with the link | Leave a spoken note |
 | `POST /api/listen/:publicId/talk` | anyone with the link | Opens one call with the page helper: a signed address at Sarvam and the page text. Two minutes at most; refused once a third of a day's limit is used |
 | `/api/notes/:id` | owner | Hear or delete a note |
+| `POST /api/mcp` | anyone | The connector for Sarvam Cowork: MCP over HTTP with `find_page`, `check_reading` and `open_page`. It only reads, and costs no credits. See [cowork/README.md](../cowork/README.md) |
 | `GET /api/cron` | Vercel, with `CRON_SECRET` | Deletes copied voices after 24 hours and unfinished pages after 30 days |
 
 Codes the screens handle by name: `limit`, `consent`, `off_page`, `file`, `state`, `not_found`, `sarvam`.

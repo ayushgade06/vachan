@@ -382,6 +382,25 @@ test('the example shows every step without a microphone, and calls nothing', asy
   expect(errors).toEqual([])
 })
 
+test('Cowork can find a page through the connector, and its link opens in that language', async ({ page, request }) => {
+  const call = (body: object) => request.post('/api/mcp', { data: { jsonrpc: '2.0', id: 1, ...body } })
+  expect((await (await call({ method: 'tools/list' })).json()).result.tools).toHaveLength(3)
+  const found = (await (await call({ method: 'tools/call', params: { name: 'find_page', arguments: { language: 'mr-IN' } } })).json()).result.structuredContent
+  const done = (await (await call({ method: 'tools/call', params: { name: 'open_page', arguments: { link: SAMPLE } } })).json()).result.structuredContent
+  expect(done.text).toContain('ईद')
+  expect((await request.get('/api/mcp')).status()).toBe(405)
+  expect((await request.post('/api/mcp', { data: Buffer.from('{'), headers: { 'content-type': 'application/json' } })).status()).toBe(400)
+  expect((await request.post('/api/mcp', { data: {}, headers: { origin: 'https://elsewhere.test' } })).status()).toBe(403)
+  await page.goto('/cowork')
+  await axe(page)
+  await page.setViewportSize({ width: 320, height: 800 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await page.goto(new URL(found.read_it_here).search)
+  await expect(page.locator('.leaf')).toHaveAttribute('aria-label', found.book)
+  await page.getByRole('link', { name: 'Plan your reading with Sarvam Cowork' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan your reading with Sarvam Cowork')
+})
+
 test('the example goes on when its sound cannot be played', async ({ page }) => {
   await page.route('**/help/example-*.mp3', (r) => r.abort())
   await page.goto('/example')
@@ -401,8 +420,11 @@ test('a page comes back on a later day, with the book’s own line for what was 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Your pages' })).toBeVisible()
   await expect(again).toHaveCount(0) // said back today
+  await expect(page.getByText(/^Days read in a row/)).toHaveCount(0) // opened, but not read
+  await db()`insert into segments (page_id, client_id, sequence, audio_key, seconds, status, created_at) select ${id}, d::text, d, 'segments/none.wav', 1, 'done', now() - make_interval(days => d) from generate_series(0, 2) d`
   await told(2)
   await page.reload()
+  await expect(page.getByText('Days read in a row: 3')).toBeVisible()
   await axe(page)
   await again.click()
   await expect(page.locator('.points .missed q')).toHaveText('गाँव में कितनी हलचल है')

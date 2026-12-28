@@ -20,7 +20,7 @@
 | Recordings go to the database first, then to file storage | File storage took 2 to 4 seconds per write, and the reader was waiting for it. Median reply fell from 3.3 s to 0.95 s |
 | Red darkened from #D1332E to #C4281F | Contrast |
 | Marathi sample is by Lakshmibai Tilak | *Shyamchi Aai* is not on Wikisource |
-| Word notes use Managed Agents, and we do not call it Cowork | Sarvam's documentation treats them as two things: "Agents you made in the Cowork app are not managed agents." Managed Agents is the one with an API |
+| Word notes use Managed Agents, and we do not call it Cowork (Cowork was added separately on 28 December) | Sarvam's documentation treats them as two things: "Agents you made in the Cowork app are not managed agents." Managed Agents is the one with an API |
 | The agent is found by name | No id to configure, and no new secret |
 | An agent call is booked at ₹5 | We first booked ₹2, from the token count alone. On 26 December, Sarvam's usage page showed ₹150.62 for Managed Agents with 83 web searches, against ₹40 in our log for the 20 calls the app had booked; part of the difference was development runs outside the app. Over the last 8 calls the credit balance fell by about ₹4 to ₹5 for each. Extras (word notes and helper calls) now also stop at a third of the day's limit, not half |
 | Word notes are not spoken | Hearing five definitions before a page would be in the way |
@@ -86,3 +86,14 @@ The new lines on screen were translated by Sarvam 105B. The app's name came out 
 | Each sentence keeps its own part of the photo (`lib/intake.ts`) | A mark shows the printed line it came from. The scan gives one box per paragraph, and the line was worked out from the sentences still on the page. After "Stop the page here", the picture showed lines from much further down. Checked on a scanned page of *Idgah* with four sentences: all four pictures were wrong before and hold the right line now |
 
 Pages photographed before today keep the old boxes. Sample pages have no photo, so they were never affected.
+
+**Later the same day.** We read the public code of about twenty projects with high scores on the leaderboard.
+
+| Change | Why |
+|---|---|
+| A connector for Sarvam Cowork (`lib/connector.ts`) | A resolution needs someone who asks every day, and the app sends no reminders. An agent in Cowork can run on a schedule. Four other entries connect Cowork in the same way, which showed that it works |
+| The connector is written by hand, without the MCP library | Three tools need four kinds of message |
+| Readings sent to the connector stop at 2,000 characters | Matching time grows with page × reading. The slowest text of that length took under a second |
+| Days read in a row, on the shelf | Counted from recordings already stored, so the database did not change |
+| `/?in=mr-IN` opens the first screen in that language | The agent's link should open the book it talked about |
+| The README says where to look for each judging question | It was all there, but spread out |

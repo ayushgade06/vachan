@@ -47,6 +47,10 @@ The reader can correct or remove each note on the publish screen. The server acc
 
 The word-notes agent is code: `lib/word-agent.ts` holds its instructions and settings, and `npm run agent` creates or updates it. The app finds it by name, so there is no id to configure.
 
+## The connector for Cowork
+
+An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP over HTTP, and `lib/connector.ts` holds the three tools. They reuse the app's own parts: the sample books, the aligner, and published pages. The tools only read, run no model and keep no session, so they need no sign-in. `open_page` takes the id out of a listening link and never opens the address itself.
+
 ## Data
 
 `lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`.
