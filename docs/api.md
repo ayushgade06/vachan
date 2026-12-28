@@ -6,7 +6,7 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 |---|---|---|
 | `POST /api/pages` | anyone | Start a page: `{sampleId}`, `{scanId}`, `{clubPage}` or `{request}` for one you have claimed, `{turnOf}` for a page a friend has read, `{text, …}`, or a form with a photo |
 | `GET /api/pages/:id` | owner | The page. While a scan is being read, asks Document AI how far it is |
-| `PATCH /api/pages/:id` | owner | `{action: "start"}` begins reading, `{action: "endHere"}` ends the page early, `reopen` opens a published page to fix a sentence, `settle` answers a listener's mark, `list` puts it in the library |
+| `PATCH /api/pages/:id` | owner | `{action: "start"}` begins reading, `{action: "endHere"}` ends the page early, `reopen` opens a published page to fix a sentence, `settle` answers a listener's mark, `list` puts it in the library, `said` ends a hard word |
 | `DELETE /api/pages/:id` | owner | Deletes the page, its files and its public link |
 | `GET /api/pages/:id/photo` | owner | The scan |
 | `POST /api/pages/:id/segments` | owner | One stretch of reading (WAV, `clientId`, `sequence`, optional `sentenceId` for a re-read) |
@@ -14,7 +14,9 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `GET /api/pages/:id/sentences/:sid/audio` | owner | Hear it. `?take=before` is the version before a fix, `?word=n` the moment around one word |
 | `POST /api/mismatches/:id/resolve` | owner | `keep`, `page_error` with the right text, or `repair` |
 | `GET`, `DELETE /api/voice`, `POST /api/voice/consent` | reader | Ask for the words to say, give consent, delete the copy |
-| `/api/pages/:id/recap` | owner | Record, hear or remove the recap |
+| `/api/pages/:id/recap` | owner | Record, hear or remove the recap. With `missed` in the form, only the points left out last time are asked for, and the recording listeners hear stays |
+| `POST /api/pages/:id/talk` | owner | Opens one voice conversation about the page. An extra |
+| `PUT`, `DELETE /api/plan` | the reader | `{title, by, at, after}`: a book, a last day, an hour, and what comes before it |
 | `GET /api/pages/:id/notes` | owner | What AI wrote about the page: `{picture, words, looking}`. `looking` means word notes may still arrive |
 | `GET`, `POST /api/pages/:id/publish` | owner | A suggested title; build and publish the book, with the `picture` and `words` the reader kept. Refused while marks are open |
 | `GET /api/listen/:publicId` | anyone with the link | Title, sentences, times, notes |

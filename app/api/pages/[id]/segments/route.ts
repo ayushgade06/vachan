@@ -72,6 +72,10 @@ export const POST = route(async (req, { id }) => {
     ink: result.readings.flatMap((r) => r.reading.map((w, i) => (w?.key === key && w.s != null && w.e != null ? { sentenceId: r.sentence_id, word: i, s: w.s, e: w.e } : null))).filter(Boolean),
   }
   const saved = await saveReading(id, result, segment, reply, only)
+  // A word that went wrong before and is right now comes back with the page on a later day.
+  const now = result.readings.find((r) => r.sentence_id === only)?.reading
+  const fixed = full.mismatches.filter((m) => m.sentence_id === only && !m.resolution && (m.verdict === 'misread' || m.verdict === 'skipped') && now?.[m.word_index]?.st === 'ok')
+  if (fixed.length) await sql`insert into slips (sentence_id, word_index, word) select ${only}, x.at, x.word from jsonb_to_recordset(${JSON.stringify(fixed.map((m) => ({ at: m.word_index, word: m.page_word })))}::jsonb) as x(at int, word text) on conflict do nothing`
   mark('saved')
   return Response.json({ ...reply, page: view(saved) }, { headers: { 'Server-Timing': took.join(', ') } }) // milliseconds since the request arrived
 })

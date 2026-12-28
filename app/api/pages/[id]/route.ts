@@ -53,6 +53,8 @@ export const PATCH = route(async (req, { id }) => {
     await sql`update pages set status = 'reading' where id = ${id}`
   } else if (body.action === 'list') {
     await sql`update publications set listed = ${body.listed === true} where page_id = ${id}`
+  } else if (body.action === 'said') { // a word that once went wrong was heard and said again
+    await sql`update slips set settled_at = now() where id::text = ${String(body.slip)} and sentence_id in (select id from sentences where page_id = ${id})`
   } else if (body.action === 'settle') { // the reader has listened again and the sentence is right
     await sql`update ears set settled_at = now() where sentence = ${Number(body.sentence)}::int and publication_id = (select id from publications where page_id = ${id})`
   } else throw new ApiError(400, 'action', 'Unknown action.')

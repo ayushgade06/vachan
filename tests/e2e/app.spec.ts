@@ -5,6 +5,7 @@ import { db } from '../../lib/db.ts'
 import samples from '../../lib/samples.json' with { type: 'json' }
 import { displayWords, splitSentences } from '../../lib/text.ts'
 import { silence } from '../../lib/wav.ts'
+import { narrow } from './helpers.ts'
 import { fakeMic, reading, say } from './voice.ts'
 
 const SAMPLE = '/listen/sample-idgah-hindi'
@@ -460,10 +461,44 @@ test('a page comes back on a later day, with the book’s own line for what was 
   await told(2)
   await page.reload()
   await expect(page.getByText('Days read in a row: 3')).toBeVisible()
+  // A plan stands at the top of the shelf.
+  await page.getByRole('button', { name: 'Make a reading plan' }).click()
+  await axe(page)
+  const by = new Date(Date.now() + 9 * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+  await page.getByLabel('Title of the book').fill('Idgah')
+  await page.getByLabel('Finish by').fill(by)
+  await page.getByLabel(/^After what/).fill('After dinner')
+  await page.getByRole('button', { name: 'Save the plan' }).click()
+  await expect(page.getByText('Evenings left: 10.')).toBeVisible()
+  await expect(page.getByText(/My reading time: After dinner, 8:30/)).toBeVisible()
+  const plan = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Put it in my calendar' }).click()
+  expect(readFileSync(await (await plan).path(), 'utf8')).toContain('RRULE:FREQ=DAILY;UNTIL=')
   await axe(page)
   await again.click()
-  await expect(page.locator('.points .missed q')).toHaveText('गाँव में कितनी हलचल है')
-  await expect(page.getByText('comes back on your first screen tomorrow')).toBeVisible()
+  // Only what was left out is asked for, and the old answers are not shown.
+  await expect(page.locator('.points q')).toHaveText(['गाँव में कितनी हलचल है'])
+  await expect(page.getByText('Last time, a few things were left out.')).toBeVisible()
+  await expect(page.getByText('ईद आयी है।', { exact: true })).toHaveCount(0)
+  await axe(page)
+  // After telling (stored here, not spoken), the practice appears.
+  await told(0)
+  await db()`update pages set insights = ${JSON.stringify({ title: 'ईद', points, why: { question: 'गाँव में हलचल क्यों है?', quote: 'ईदगाह जाने की तैयारियाँ हो रही हैं' } })}::jsonb where id = ${id}`
+  await db()`insert into tellings (page_id, points) values (${id}, '[true,false]'), (${id}, '[true,true]')`
+  await db()`insert into slips (sentence_id, word_index, word, created_at) select id, 1, split_part(text, ' ', 2), now() - interval '1 day' from sentences where page_id = ${id} and position = 0`
+  await page.reload()
+  await expect(page.getByText('Points you remembered each time: 1/2, 2/2')).toBeVisible()
+  await expect(page.getByText('This page comes back on your first screen on')).toBeVisible()
+  const line = page.getByRole('group', { name: 'Line 1' })
+  await line.getByRole('button').first().click()
+  await expect(line.getByText(/^(Yes, that is the word\.|The book says: .+)$/)).toBeVisible()
+  await expect(line.getByRole('button')).toHaveCount(0)
+  await expect(page.getByText('ईदगाह जाने की तैयारियाँ हो रही हैं')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show the book’s line' }).click()
+  await expect(page.getByText('ईदगाह जाने की तैयारियाँ हो रही हैं')).toBeVisible()
+  await page.getByRole('button', { name: 'Said it again' }).click()
+  await expect(page.getByText('Done. You know these words now.')).toBeVisible()
+  await narrow(page)
   const file = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Put the days in my calendar' }).click()
   expect(readFileSync(await (await file).path(), 'utf8').match(/BEGIN:VEVENT/g)).toHaveLength(3)

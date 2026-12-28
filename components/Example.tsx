@@ -92,7 +92,7 @@ export function Example({ data, next }: { data: Data; next: string }) {
                 <ul className="points" lang="hi">{told.points.filter((p) => p.covered === covered).map((p) => <li key={p.point} className={covered ? '' : 'missed'}>{covered ? <Check aria-hidden /> : <Circle aria-hidden />}<span>{p.point}{!covered && <q>{p.quote}</q>}</span></li>)}</ul>
               </section>
             ))}
-            <p>{step === 'recall' ? t('recall.later') : t('example.end')}</p>
+            <p>{step === 'recall' ? t('example.back') : t('example.end')}</p>
           </div>
         ) : (
           <>

@@ -8,7 +8,7 @@ type State = 'listening' | 'speaking' | 'ended' | 'lost'
 type Message = { type: string; audio_base64?: string; event_id?: number }
 
 /** One spoken conversation with the page helper on Sarvam Voice Agents. Returns the way to hang up. */
-export async function openCall(id: string, on: (s: State) => void): Promise<() => void> {
+export async function openCall(path: string, on: (s: State) => void): Promise<() => void> {
   const out = new AudioContext({ sampleRate: RATE }) // made during the click, so the browser lets it play
   const queue = new Set<AudioBufferSourceNode>()
   let mic: Mic | undefined, ws: WebSocket | undefined, next = 0, over = false, joined = false
@@ -47,7 +47,7 @@ export async function openCall(id: string, on: (s: State) => void): Promise<() =
       const pcm = resample({ rate: mic.rate, data }, RATE).data
       send('client.media.audio_chunk', { audio_base64: btoa(String.fromCharCode(...new Uint8Array(pcm.buffer))), format: 'audio/wav', sample_rate: RATE })
     })
-    const { url, start } = await api<{ url: string; start: object }>(`/api/listen/${id}/talk`, { method: 'POST' })
+    const { url, start } = await api<{ url: string; start: object }>(path, { method: 'POST' })
     await new Promise<void>((ready, fail) => {
       const lost = () => { fail(new Error('ask.failed')); hangUp('lost') }
       timer = setTimeout(lost, 15_000)

@@ -37,7 +37,7 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 1. **Read.** Open a sample page, photograph your own, or paste text. Read it aloud. Words take ink as you say them.
 2. **Check.** The page and your voice check each other. Vachan marks a word you skipped, a word you said differently, and a word the *scan* got wrong.
 3. **Fix.** Read that sentence again, or let a copy of your own voice say it. The copy needs your spoken permission, every sentence it speaks is labelled, and it is deleted when you publish.
-4. **Say it back.** The page is hidden and you retell it from memory. You see what you remembered, and the book's own line for what you missed. The page comes back about 1, 3 and 9 days later, each gap longer than the last. Your retelling opens the next page for the listener. Your shelf counts the days you read in a row.
+4. **Say it back.** The page is hidden and you retell it from memory. You see what you remembered, and the book's own line for what you missed. The page comes back about 1, 3 and 9 days later and once more after about a month. On those days it asks only for what you left out last time. If you remembered less than half, it comes back the next day. Your retelling opens the next page for the listener. Your shelf counts the days you read in a row.
 5. **Give it away.** Out comes a talking book: a link that works by ear and keyboard alone, and an EPUB 3 file with the voice synchronised to the text.
 
 ## Read a book with a club
@@ -53,6 +53,19 @@ Every page has a place to talk about it. It opens only after you have read or he
 - **Your turn.** After publishing you can send a friend a link to the same text. You both see only that you have both read it.
 - **A second pair of ears.** Anyone with the link can mark a sentence that sounds wrong, or say that all of it is right. The reader hears that sentence and reads it again, while the old link goes on working.
 - **What you gave.** Your shelf counts pages, minutes and times heard. A listen is counted once per visitor per day, and what a visitor heard is written only in their own cookie.
+
+## Remember it
+
+After each retelling, never before it, the same screen gives you a little practice. None of it is scored.
+
+- **Two missing words**, from two lines of the page. No model makes them, so they cost nothing and are never wrong.
+- **One "why".** Answer it aloud, then see the line of the book that answers it. Sarvam 105B writes the question once, and it is kept only if its answer is really on the page.
+- **Your own hard words.** A word you had to read again comes back with the page on a later day. Hear yourself saying it right, say it once more, done.
+- **A talk about the page** with the same voice helper that listeners have.
+- **A plan.** "Finish Idgah by 31 January. After dinner, 8:30." It stands above your pages, counts the evenings left and goes into your calendar as a daily entry.
+- **A kinder count of days.** Two days a month without reading are bridged by themselves. One sentence is enough for a day.
+
+The gaps double because that is a simple rule. We do not claim they are the best possible.
 
 The Hindi sample goes on for five pages of Premchand's *Idgah*, so there is a next page to want.
 
@@ -119,7 +132,7 @@ npm run dev              # http://localhost:3000
 ```
 
 ```sh
-npm test                 # logic: matching, cutting, book, consent
+npm test                 # logic: matching, cutting, book, consent, memory
 npm run test:db          # the spending limit, and what happens when the agent fails
 npx playwright install chromium && npm run test:e2e    # whole journeys in a browser
 ```

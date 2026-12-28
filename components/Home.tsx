@@ -5,15 +5,17 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES, type Lang, tag } from '@/lib/languages'
 import type { Key } from '@/lib/i18n-client'
+import { REST, type Habit } from '@/lib/streak'
 import { displayWords, splitSentences } from '@/lib/text'
 import { AddPage } from './AddPage'
 import { PlayButton } from './Cards'
 import { api, useSay, useSound, useT } from './client'
+import { PlanCard, type PlanView } from './Plan'
 
 type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string; hook: { lang: string; text: string } | null }
 export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; thanks: string | null; marks: number; asked: string | null; due: boolean }
 
-export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, streak, clubs, given, ready }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; streak: number; given: { pages: number; minutes: number; heard: number }; ready: { id: string; title: string }[]; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
+export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, habit, plan, clubs, given, ready }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; habit: Habit; plan: PlanView; given: { pages: number; minutes: number; heard: number }; ready: { id: string; title: string }[]; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [lang, setLang] = useState(startIn)
   const [picked, setPicked] = useState(startIn) // shown as chosen at once; the page follows when its typeface is ready
@@ -96,7 +98,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
           <ul>{clubs.map((c) => <li key={c.id}><div><b>{c.name}</b><span className="hint"><span lang={tag(c.language)}>{c.title}</span>, {c.done}/{c.total}</span></div><Link className="btn" href={`/club/${c.id}`} aria-label={`${t('home.listen')}: ${c.name}`}>{t('home.listen')}</Link></li>)}</ul>
         </section>
       )}
-      {shelf.length > 0 && <Shelves shelf={shelf} streak={streak} given={given} />}
+      {shelf.length > 0 && <Shelves shelf={shelf} habit={habit} plan={plan} given={given} />}
       <nav className="ways" aria-label={t('home.more')}><Link href="/requests">{t('home.requests')}</Link><Link href="/library">{t('home.library')}</Link></nav>
 
       <div className="dock">
@@ -115,7 +117,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
 
 const named = (p: Shelf) => p.title || p.book_title || p.first?.slice(0, 60) || LANGUAGES[p.language].name
 
-function Shelves({ shelf, streak, given }: { shelf: Shelf[]; streak: number; given: { pages: number; minutes: number; heard: number } }) {
+function Shelves({ shelf, habit, plan, given }: { shelf: Shelf[]; habit: Habit; plan: PlanView; given: { pages: number; minutes: number; heard: number } }) {
   const t = useT(), say = useSay(), router = useRouter(), sound = useSound()
   const [asking, setAsking] = useState<string | null>(null)
   const [problem, setProblem] = useState('')
@@ -125,7 +127,8 @@ function Shelves({ shelf, streak, given }: { shelf: Shelf[]; streak: number; giv
   return (
     <section className="shelf" aria-labelledby="shelf">
       <h2 id="shelf">{t('app.pages')}</h2>
-      {streak > 0 && <p className="habit"><CalendarCheck aria-hidden />{t('home.streak', { n: streak })}</p>}
+      <PlanCard {...plan} />
+      {habit.total > 0 && <p className="habit"><CalendarCheck aria-hidden /><span>{habit.row > 0 && <b>{t('home.streak', { n: habit.row })} </b>}{t('home.total', { n: habit.total })} {habit.rested > 0 && `${t('home.rested', { n: habit.rested, of: REST })} `}{!habit.today && t('home.one')}</span></p>}
       {given.pages > 0 && <p className="habit"><Gift aria-hidden />{t('home.given', { n: given.pages, m: given.minutes, h: given.heard })}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       <ul>

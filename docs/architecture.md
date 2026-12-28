@@ -63,13 +63,15 @@ An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP ove
 
 **One book** (`components/ClubBook.tsx`) hands the ordinary player one page after another. The same audio element goes on, because phones refuse to start a new one without a tap.
 
+**Coming back** (`lib/due.ts`). The wait doubles from the day of reading: 1, 3, 9 and about 27 days, then no more. Under half remembered means tomorrow. The rule needs two dates and the last result, so nothing is scheduled. `tellings` keeps which points were remembered each time, not what was said. `slips` keeps a word that was wrong and then read right. `lib/gaps.ts` and `lib/streak.ts` are plain functions over data that was already there, and the plan is one JSON value on the reader.
+
 **Requests** (`lib/requests.ts`) use the same three-day rule as club pages. Taking a request for a club also adds the page to the end of the club's book. **The library** (`lib/library.ts`) is one query, and the only place that lists pages: it takes what a reader has ticked and nobody has had hidden. Two reports by different people hide an entry until the site's owner looks. The page's own link goes on working, so two strangers cannot take someone's page away from its listener.
 
 **Fixing a published page.** `reopen` sets the page back to reading. The publication stays, so the link plays the old recording until the page is published again under the same address. That also closes every listener's mark, because the marks were about the old recording.
 
 ## Data
 
-`lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`, and for clubs `people`, `clubs`, `members`, `club_pages`, `heard`, `comments`, `reports`, and for readers and listeners `requests` and `ears`.
+`lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`, and for clubs `people`, `clubs`, `members`, `club_pages`, `heard`, `comments`, `reports`, for readers and listeners `requests` and `ears`, and for remembering `tellings` and `slips`.
 
 ## Safety
 

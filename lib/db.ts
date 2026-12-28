@@ -21,7 +21,7 @@ export type Page = {
 }
 /** A hard word explained by AI. The source is a page its own search returned, or nothing. */
 export type WordNote = { word: string; meaning: string; source: string | null }
-export type Insights = { title: string; points: { point: string; quote: string }[] }
+export type Insights = { title: string; points: { point: string; quote: string }[]; why?: { question: string; quote: string } }
 export type Sentence = {
   id: string; page_id: string; position: number; paragraph: number; text: string; original_text: string
   block_box: [number, number, number, number] | null; reading: (WordReading | null)[]

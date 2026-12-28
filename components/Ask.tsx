@@ -5,7 +5,7 @@ import { openCall } from './call'
 import { useSay, useT } from './client'
 
 /** Lets a listener ask about the page out loud. The helper answers from this page only. */
-export function Ask({ id, onOpen }: { id: string; onOpen: () => void }) {
+export function Ask({ path, onOpen }: { path: string; onOpen: () => void }) {
   const t = useT(), say = useSay()
   const [state, setState] = useState<'off' | 'opening' | 'listening' | 'speaking'>('off')
   const [told, setTold] = useState<{ text: string; bad?: boolean }>({ text: '' })
@@ -14,7 +14,7 @@ export function Ask({ id, onOpen }: { id: string; onOpen: () => void }) {
   async function begin() {
     onOpen(); setTold({ text: '' }); setState('opening')
     try {
-      const end = await openCall(id, (s) => {
+      const end = await openCall(path, (s) => {
         if (s !== 'ended' && s !== 'lost') return setState(s)
         hangUp.current = null; setState('off')
         if (s === 'ended') setTold({ text: t('ask.ended') })

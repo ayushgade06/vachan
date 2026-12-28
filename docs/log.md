@@ -127,3 +127,14 @@ These were seen in other projects and written again for a reading app. Quizzes a
 | Two reports hide a request, a library entry or a comment, but never break a link | One angry visitor should not be able to remove a page, and two should not be able to silence it |
 | "Your turn" shows no score | Comparing two readers' mistakes would stop the slower one |
 | A listener's mark opens the page again for one sentence | A mark nobody can act on is only a complaint |
+
+**Remember it, the same afternoon.**
+
+| Change | Why |
+|---|---|
+| A returning page asks only for what was left out, by the book's own line | Before, it showed the old answers first, so there was nothing to remember |
+| A retelling of the missed points does not replace the recording | Listeners hear the recap before the next page, and half a recap makes no sense to them |
+| Practice comes after the retelling, never before it | A missing word shown first would give the page away |
+| The "why" is answered aloud to nobody | Grading a spoken opinion would be a guess, and the book's line is a better answer |
+| Two rest days a month in the count of days | One missed evening should not end a habit. The screen never says that something was lost |
+| "I read" became "My reading time" | In Hindi and Marathi the first is different for a man and a woman |

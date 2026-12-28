@@ -29,11 +29,14 @@ The result is a listener page built for ears and keyboard, and an EPUB 3 book wi
 - Tells reader slips from scanning mistakes
 - Repairs a sentence in your own voice, with consent
 - An example that shows every step without a microphone
-- Recap from memory, compared with key points quoted from the page, and asked again after 1, 3 and 9 days
+- Recap from memory, compared with key points quoted from the page, asked again after 1, 3 and 9 days and a month, for the missed points only
 - Listener page with spoken notices, sentence steps, speed and voice notes back
 - EPUB 3 with synchronised audio, passing EPUBCheck
 - A connector for Sarvam Cowork, so an agent can find a page, check a reading and ask about a page later
-- A count of days read in a row, and the next days for your calendar
+- After the retelling: two missing words, one "why", and your own hard words
+- A reading plan for your calendar, and a count of days with two rest days a month
+- Reading clubs: several voices, one talking book, and a talk that opens when you have finished a page
+- Listeners ask for books, readers take them, and a second listener can check a page
 - The page as text in another language, for a listener who does not know the book's own
 - A picture of one line to share
 - Twelve uses of Sarvam, each with a job (table in the README)

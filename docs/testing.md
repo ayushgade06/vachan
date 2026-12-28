@@ -2,7 +2,7 @@
 
 | What | Command | Covers |
 |---|---|---|
-| Logic, 84 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector, claims on a club's pages, when a talk opens, names |
+| Logic, 94 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector, claims on a club's pages, when a talk opens, names |
 | Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. A guest is joined to an account once, without losing or doubling a row. Uses the database in `.env.test`, or `.env` |
 | Browser, 33 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |
@@ -27,7 +27,7 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 11. The voice helper, with Sarvam's side played by the test: the page text and the microphone are sent, speech is played, hanging up turns the microphone off, and a failure or a blocked microphone says so.
 
 12. The example at `/example`, from start to the next day: axe on each step, no request to our API, and no sideways scrolling at 320, 390 and 768 pixels. It also goes on when its sound cannot be played (two tests).
-13. A page told back two days ago is offered again on the first screen, one told back today is not, and a missed point shows the book's own line. The test writes the retelling into the database, because no one can wait two days. It also checks the count of days read in a row.
+13. A page told back two days ago is offered again on the first screen, one told back today is not, and on that day only the missed point is asked for, by the book's own line. After the retelling it answers a missing word, opens the "why", settles a hard word, and makes a plan whose calendar entry repeats daily. The test writes the retelling into the database, because no one can wait two days. It also checks the count of days read in a row.
 14. The Cowork page, a link that opens the first screen in a chosen language, and the connector over HTTP.
 15. A page read in another language, with Sarvam's side played by the test, and the message when it is refused.
 

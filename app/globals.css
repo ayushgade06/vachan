@@ -295,3 +295,10 @@ html:has(.listen) select { background-image: url("data:image/svg+xml,%3Csvg xmln
 .listen .contents [aria-current] { --edge: #fafafa; }
 .ways { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding: var(--s4) clamp(16px, 4vw, 48px); }
 .ways a { min-height: 44px; display: inline-flex; align-items: center; }
+.plan { gap: var(--s3); margin-bottom: var(--s4); }
+.plan .habit { margin: 0; align-items: start; }
+.gap { display: inline-block; width: 4.5em; border-bottom: 2px solid var(--ink); }
+mark.found { background: none; color: inherit; border-bottom: 3px solid var(--focus); }
+.shelf .habit { align-items: start; }
+.shelf .habit svg { flex: none; margin-top: 2px; }
+.shelf .habit b { display: inline; font: inherit; font-weight: 600; }

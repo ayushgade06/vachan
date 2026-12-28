@@ -8,7 +8,7 @@ import { displayWords, splitSentences } from './text.ts'
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'] // newest first
 const LONGEST = 2000 // characters; matching time grows with page × reading
-const RETURNS = [1, 3, 9] // days, as in lib/due.ts
+const RETURNS = [1, 3, 9, 27] // days, as in lib/due.ts
 
 const text = (description: string, maxLength: number) => ({ type: 'string', description, maxLength })
 const language = { type: 'string', enum: LANGS, description: `Language of the book: ${LANGS.map((l) => `${l} ${LANGUAGES[l].english}`).join(', ')}` }

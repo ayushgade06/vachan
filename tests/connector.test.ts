@@ -34,7 +34,7 @@ test('a finished page is found by the id in its link, and comes back on days 1, 
   const find = async (id: string) => { asked.push(id); return { title: 'ईदगाह', book_title: 'ईदगाह', author: 'प्रेमचंद', language: 'hi-IN' as const, timeline: [{ id: '1', text: 'आज ईद है।', start: 0, end: 1, repaired: false, paragraph: 0 }], words: [], created_at: '2026-12-28T04:00:00Z' } }
   const p = await openPage({ link: 'https://elsewhere.test/listen/sample-idgah-hindi?x=1' }, SITE, find)
   assert.deepEqual(asked, ['sample-idgah-hindi'])
-  assert.deepEqual([p.text, p.say_back_on, p.listen_here], ['आज ईद है।', ['2026-12-29', '2026-12-31', '2027-01-06'], `${SITE}/listen/sample-idgah-hindi`])
+  assert.deepEqual([p.text, p.say_back_on, p.listen_here], ['आज ईद है।', ['2026-12-29', '2026-12-31', '2027-01-06', '2027-01-24'], `${SITE}/listen/sample-idgah-hindi`])
   await assert.rejects(openPage({ link: 'https://elsewhere.test/' }, SITE, find), /No published page/)
 })
 test('wrong input is refused in words, and unknown things by code', async () => {

@@ -191,7 +191,7 @@ export function Player(p: {
 
       <Translated id={p.id} language={p.language} ui={p.ui} />
 
-      {p.talk && <Ask id={p.id} onOpen={() => { audio.current!.pause(); helper.current!.pause() }} />}
+      {p.talk && <Ask path={`/api/listen/${p.id}/talk`} onOpen={() => { audio.current!.pause(); helper.current!.pause() }} />}
 
       <section className="stack" aria-label={t('listen.settings')}>
         <div className="switches">
