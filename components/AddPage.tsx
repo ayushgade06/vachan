@@ -8,7 +8,7 @@ import { api, useSay, useT } from './client'
 
 const RIGHTS = ['public-domain', 'open-licence', 'own-work'] as const
 
-export function AddPage({ language, previousId, onClose }: { language: Lang; previousId: string | null; onClose: () => void }) {
+export function AddPage({ language, previousId, to, onClose }: { language: Lang; previousId: string | null; to?: { clubPage?: string; request?: string; title: string; author: string }; onClose: () => void }) {
   const t = useT(), say = useSay(), router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
   const [typing, setTyping] = useState(false)
@@ -23,6 +23,8 @@ export function AddPage({ language, previousId, onClose }: { language: Lang; pre
       const file = form.get('file')
       if (!typing && file instanceof File && file.type.startsWith('image/') && file.size > 1_500_000) form.set('file', await shrink(file))
       if (previousId) form.set('previousId', previousId)
+      if (to?.clubPage) form.set('clubPage', to.clubPage)
+      if (to?.request) form.set('request', to.request)
       const { pageId } = await api<{ pageId: string }>('/api/pages', { method: 'POST', body: form })
       router.push(`/read/${pageId}`)
     } catch (e) { setProblem(say(e)); setBusy(false) }

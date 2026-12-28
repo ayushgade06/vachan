@@ -26,3 +26,15 @@ export async function ownPage(id: string): Promise<FullPage & { reader: string }
   if (!reader || full.page.reader_id !== reader) throw new ApiError(403, 'not_owner', 'This page belongs to another reader.')
   return { ...full, reader }
 }
+
+/** Every file that belongs to a page, for when it is deleted. */
+export async function pageFiles(id: string): Promise<string[]> {
+  const rows = await db()`
+    select image_key as k from pages where id = ${id}
+    union all select audio_key from segments where page_id = ${id}
+    union all select c->>'key' from takes t join sentences s on s.id = t.sentence_id, jsonb_array_elements(t.clips) c where s.page_id = ${id} and t.source = 'repaired'
+    union all select audio_key from recaps where page_id = ${id}
+    union all select unnest(array[audio_key, epub_key, spoken->>'title', spoken->>'repairs', spoken->>'previously', spoken->>'picture']) from publications where page_id = ${id}
+    union all select n.audio_key from notes n join publications p on p.id = n.publication_id where p.page_id = ${id}`
+  return [...new Set(rows.map((r) => r.k).filter(Boolean))] as string[]
+}

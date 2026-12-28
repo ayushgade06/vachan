@@ -10,6 +10,12 @@ export type Publication = {
   recap_key: string | null; recap_text: string | null; next_id: string | null; previous_id: string | null
 }
 
+/** A published page as the player takes it. Storage keys stay on the server. */
+export const forPlayer = (p: Publication) => ({
+  id: p.public_id, title: p.title, book: p.book_title, author: p.author, reader: p.reader_name, synthetic: p.synthetic, language: p.language, seconds: p.seconds, repaired: p.repaired_count, timeline: p.timeline,
+  spoken: { title: !!p.spoken.title, repairs: !!p.spoken.repairs, previously: !!p.spoken.previously && !!p.recap_key, picture: !!p.spoken.picture }, picture: p.picture, words: p.words, previously: p.recap_text, next: p.next_id, previous: p.previous_id,
+})
+
 export async function publication(publicId: string): Promise<Publication | null> {
   if (!/^[\w-]{10,40}$/.test(publicId)) return null
   const [p] = await db()`

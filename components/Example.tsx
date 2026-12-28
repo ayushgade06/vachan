@@ -1,9 +1,10 @@
 'use client'
-import { BookOpen, Check, Circle, Headphones, Pause, Play } from 'lucide-react'
+import { BookOpen, Check, Circle, Pause, Play, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { Key } from '@/lib/i18n-client'
 import type data from '@/lib/example.json'
+import { EXAMPLE_CLUB } from '@/lib/sample-book'
 import { useT } from './client'
 
 type Data = typeof data
@@ -11,9 +12,9 @@ type Mark = Data['marks'][number]
 const at = (m: Pick<Mark, 'sentence' | 'word'>) => `${m.sentence}:${m.word}`
 
 /** One saved reading, replayed: the words fill, three marks are settled, and the page is told back. Nothing is sent anywhere. */
-export function Example({ data, sampleBook }: { data: Data; sampleBook: string }) {
+export function Example({ data, next }: { data: Data; next: string }) {
   const t = useT()
-  const [step, setStep] = useState<'start' | 'reading' | 'marks' | 'recall' | 'tomorrow'>('start')
+  const [step, setStep] = useState<'start' | 'reading' | 'marks' | 'recall' | 'tomorrow' | 'club'>('start')
   const [now, setNow] = useState(0) // seconds into the recording
   const [settled, setSettled] = useState<string[]>([])
   const [playing, setPlaying] = useState('')
@@ -71,8 +72,14 @@ export function Example({ data, sampleBook }: { data: Data; sampleBook: string }
     <main className="desk example" id="main">
       <div>
         <h1 className="big">{t('example.title')}</h1>
-        <p className="hint" style={{ margin: '8px 0 24px' }}>{step === 'recall' ? t('example.told') : step === 'tomorrow' ? t('example.nextDay') : `${t('example.lead')} ${t('example.saved')}`}</p>
-        {told ? (
+        <p className="hint" style={{ margin: '8px 0 24px' }}>{step === 'recall' ? t('example.told') : step === 'tomorrow' ? t('example.nextDay') : step === 'club' ? t('example.clubLead') : `${t('example.lead')} ${t('example.saved')}`}</p>
+        {step === 'club' ? (
+          <ol className="stack">
+            <li><h2>{t('club.page', { n: 1 })}</h2><p className="book" lang="hi" style={{ color: 'var(--ink)', fontSize: '1.4rem' }}>{data.sentences[0].words.map((w) => w.text).join(' ')}</p></li>
+            <li><h2>{t('example.clubPlaying')}</h2><p className="book" lang="hi" style={{ color: 'var(--ink)', fontSize: '1.4rem' }}>{next}</p>
+              <button className="btn" onClick={() => (playing ? stop() : play('next'))}>{playing ? <Pause aria-hidden /> : <Play aria-hidden />}{t('desk.play')}</button></li>
+          </ol>
+        ) : told ? (
           <div className="stack" style={{ gap: 24 }}>
             <section className="stack" style={{ gap: 8 }}>
               <h2>{t('example.said')}</h2>
@@ -127,9 +134,10 @@ export function Example({ data, sampleBook }: { data: Data; sampleBook: string }
           {step === 'start' && <button className="btn solid" onClick={begin}><Play aria-hidden />{t('example.play')}</button>}
           {step === 'marks' && !mark && <button className="btn solid" onClick={() => { setStep('recall'); scrollTo({ top: 0 }); play('recap') }}>{t('example.tell')}</button>}
           {step === 'recall' && <button className="btn solid" onClick={() => { setStep('tomorrow'); scrollTo({ top: 0 }); play('tomorrow') }}>{t('example.tomorrow')}</button>}
-          {step === 'tomorrow' && <>
+          {step === 'tomorrow' && <button className="btn solid" onClick={() => { setStep('club'); scrollTo({ top: 0 }); play('next') }}>{t('example.club')}</button>}
+          {step === 'club' && <>
             <button className="btn quiet" onClick={begin}>{t('example.again')}</button>
-            <Link className="btn" href={`/listen/${sampleBook}`} style={{ minHeight: 60 }}><Headphones aria-hidden />{t('home.hear')}</Link>
+            <Link className="btn" href={`/club/${EXAMPLE_CLUB}`} style={{ minHeight: 60 }}><Users aria-hidden />{t('example.clubOpen')}</Link>
             <Link className="btn solid" href="/"><BookOpen aria-hidden />{t('example.yours')}</Link>
           </>}
         </div>

@@ -51,14 +51,26 @@ The word-notes agent is code: `lib/word-agent.ts` holds its instructions and set
 
 An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP over HTTP, and `lib/connector.ts` holds the three tools. They reuse the app's own parts: the sample books, the aligner, and published pages. The tools only read, run no model and keep no session, so they need no sign-in. `open_page` takes the id out of a listening link and never opens the address itself.
 
+## People and clubs
+
+**Who you are is still one signed cookie.** Every check of "is this yours?" compares that id, and nothing else. Signing in only decides which id the cookie holds. `people` ties an id to a user at Neon's Managed Better Auth, which sends the six-digit code and checks it (`lib/auth.ts`, `app/api/account/route.ts`). When a browser with pages of its own signs in to an existing account, it is asked, and then `merge` in `lib/people.ts` moves every row to the account in one transaction. A reader who already has an account can never be merged into another.
+
+**A club has two secrets.** `public_id` opens the shelf and the book. `invite` lets someone join. So a club can be shown to strangers without letting them in. A removed member keeps a row that says so, and the old link does not work for them.
+
+**The state of a page is worked out, not stored** (`stateOf` in `lib/clubs.ts`): finished if it is published, free if nobody claimed it or the claim is three days old, else kept or being read. Taking a page is one `update` with the rule in its `where`, so two people cannot both get it. Reading a claimed page is the ordinary reading flow. The claim is checked when the page is made (`lib/places.ts`).
+
+**The talk about a page** is refused by the server until this member published the page or heard it to the end. "Heard" is accepted only when half of the page's length has passed since the start, because the player's top speed is 2. Someone patient can still wait instead of listening.
+
+**One book** (`components/ClubBook.tsx`) hands the ordinary player one page after another. The same audio element goes on, because phones refuse to start a new one without a tap.
+
 ## Data
 
-`lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`.
+`lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`, and for clubs `people`, `clubs`, `members`, `club_pages`, `heard`, `comments`, `reports`.
 
 ## Safety
 
 - The Sarvam key exists only on the server.
-- Readers are anonymous. A signed, HTTP-only cookie holds a random id. Every page, sentence, mark and note is checked against it.
+- Readers are anonymous unless they sign in. A signed, HTTP-only cookie holds a random id. Every page, sentence, mark and note is checked against it.
 - Files are private. Each is served by a route that checks who is asking.
 - Uploads are recognised by their bytes, not their names, and limited in size.
 - Pages run under a content security policy with a fresh nonce. Requests from other sites are refused.

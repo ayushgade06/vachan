@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
 import { remove } from '@/lib/files'
 import { blocksToSentences } from '@/lib/intake'
-import { fullPage, ownPage } from '@/lib/pages'
+import { fullPage, ownPage, pageFiles } from '@/lib/pages'
 import { meterFor } from '@/lib/limits'
 import { describePicture } from '@/lib/notes'
 import { route } from '@/lib/route'
@@ -59,14 +59,3 @@ export const DELETE = route(async (_req, { id }) => {
   await remove(keys)
   return new Response(null, { status: 204 })
 })
-
-async function pageFiles(id: string): Promise<string[]> {
-  const rows = await db()`
-    select image_key as k from pages where id = ${id}
-    union all select audio_key from segments where page_id = ${id}
-    union all select c->>'key' from takes t join sentences s on s.id = t.sentence_id, jsonb_array_elements(t.clips) c where s.page_id = ${id} and t.source = 'repaired'
-    union all select audio_key from recaps where page_id = ${id}
-    union all select unnest(array[audio_key, epub_key, spoken->>'title', spoken->>'repairs', spoken->>'previously', spoken->>'picture']) from publications where page_id = ${id}
-    union all select n.audio_key from notes n join publications p on p.id = n.publication_id where p.page_id = ${id}`
-  return [...new Set(rows.map((r) => r.k).filter(Boolean))] as string[]
-}

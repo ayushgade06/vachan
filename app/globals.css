@@ -278,3 +278,18 @@ html:has(.listen) select { background-image: url("data:image/svg+xml,%3Csvg xmln
 .steps { padding-left: 1.4em; list-style: decimal; }
 .plainpage code { font-size: .92em; overflow-wrap: anywhere; }
 .sharecard { width: min(100%, 360px); height: auto; border-radius: 8px; font-family: var(--book); }
+
+/* ---- Clubs ---- */
+.booktitle { font: 400 1.25rem/1.5 var(--book); }
+.label { justify-self: start; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: var(--small); }
+.shelf.inpage { padding: 0; min-width: 0; }
+.shelf.inpage .hint { display: block; }
+.panel { padding: var(--s5) var(--s4); background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.shelf li > .thread { flex: 1 1 100%; padding: var(--s3) 0 var(--s4) var(--s4); border-left: 2px solid var(--line); }
+.said { display: grid; gap: var(--s3); }
+.shelf .said li { display: block; padding: 0; border: 0; overflow-wrap: anywhere; }
+.said b { font: 600 var(--small)/1.5 var(--ui) !important; }
+.said .tools { display: inline-flex; vertical-align: middle; }
+.contents { display: grid; gap: var(--s2); }
+.listen .contents .btn { width: 100%; justify-content: flex-start; text-align: start; }
+.listen .contents [aria-current] { --edge: #fafafa; }

@@ -19,11 +19,15 @@ export function unsign(signed: string | undefined): string | null {
 /** The current reader, or null. Safe in server components. */
 export const currentReader = async () => unsign((await cookies()).get(NAME)?.value)
 
+/** Makes this browser that reader. Route handlers only. */
+export const setReader = async (id: string) => { (await cookies()).set(NAME, sign(id), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 365 }) }
+export const forgetReader = async () => { (await cookies()).delete(NAME) }
+
 /** The current reader, creating an anonymous one if needed. Route handlers only. */
 export async function ensureReader(): Promise<string> {
   const known = await currentReader()
   if (known) return known
   const id = crypto.randomUUID()
-  ;(await cookies()).set(NAME, sign(id), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 365 })
+  await setReader(id)
   return id
 }

@@ -12,7 +12,7 @@ import { api, useSay, useT } from './client'
 type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string; hook: { lang: string; text: string } | null }
 export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; due: boolean }
 
-export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, streak }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; streak: number }) {
+export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, streak, clubs }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; streak: number; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [lang, setLang] = useState(startIn)
   const [picked, setPicked] = useState(startIn) // shown as chosen at once; the page follows when its typeface is ready
@@ -51,6 +51,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
         <p className="lead">{t('home.lead')} {t('home.remember')}</p>
         <Link className="btn first" href="/example"><Play aria-hidden />{t('home.example')}</Link>
         {again && <Link className="btn first" href={`/read/${again.id}/recall`}><History aria-hidden /><span>{t('home.due')} <b lang={tag(again.language)}>{named(again)}</b></span></Link>}
+        <p>{t('home.club')} <Link href="/club/new">{t('home.clubStart')}</Link></p>
         <p><Link href="/cowork">{t('home.cowork')}</Link></p>
         <fieldset>
           <legend className="hint" style={{ marginBottom: 4 }}>{t('home.choose')}</legend>
@@ -87,6 +88,12 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
         </div>
       </section>
 
+      {clubs.length > 0 && (
+        <section className="shelf" aria-labelledby="clubs">
+          <h2 id="clubs">{t('home.clubs')}</h2>
+          <ul>{clubs.map((c) => <li key={c.id}><div><b>{c.name}</b><span className="hint"><span lang={tag(c.language)}>{c.title}</span>, {c.done}/{c.total}</span></div><Link className="btn" href={`/club/${c.id}`} aria-label={`${t('home.listen')}: ${c.name}`}>{t('home.listen')}</Link></li>)}</ul>
+        </section>
+      )}
       {shelf.length > 0 && <Shelves shelf={shelf} streak={streak} />}
 
       <div className="dock">

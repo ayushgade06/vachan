@@ -4,7 +4,7 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 
 | Route | Who | What |
 |---|---|---|
-| `POST /api/pages` | anyone | Start a page: `{sampleId}`, `{scanId}`, `{text, …}`, or a form with a photo |
+| `POST /api/pages` | anyone | Start a page: `{sampleId}`, `{scanId}`, `{clubPage}` for a page you have claimed, `{text, …}`, or a form with a photo |
 | `GET /api/pages/:id` | owner | The page. While a scan is being read, asks Document AI how far it is |
 | `PATCH /api/pages/:id` | owner | `{action: "start"}` begins reading, `{action: "endHere"}` ends the page early |
 | `DELETE /api/pages/:id` | owner | Deletes the page, its files and its public link |
@@ -24,6 +24,12 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `POST /api/listen/:publicId/translate` | anyone with the link | `{language}` gives the page as text in that language. Counts against the listener's limit, and 3,000 characters at most |
 | `POST /api/listen/:publicId/talk` | anyone with the link | Opens one call with the page helper: a signed address at Sarvam and the page text. Two minutes at most; refused once a third of a day's limit is used |
 | `/api/notes/:id` | owner | Hear or delete a note |
+| `POST /api/clubs` | anyone, up to ten a day | Start a club: `{name, myName, book}` for a sample book, or `{name, myName, title, language, pages}` |
+| `GET /api/clubs/:publicId` | anyone with the link | The club's shelf. Members also get names, the invitation and what they may do |
+| `POST /api/clubs/:publicId` | see action | `join` with the invitation. Members: `claim`, `release`, `leave`. Host: `remove`, `rename`, `end` |
+| `GET`, `POST /api/club-pages/:id` | members | The talk about a page. Until you have read or heard the page the answer is `{open: false}`. Actions: `start`, `heard`, `say`, `retell`, `remove` |
+| `POST /api/reports` | anyone who can see the thing | `{kind, target}`. Two people reporting the same thing hides it |
+| `POST`, `PUT`, `DELETE /api/account` | anyone | Send a code; sign in with it, `{email, code}`, then `{keep}` if this browser has pages of its own; sign out, or `?forever` to delete everything |
 | `POST /api/mcp` | anyone | The connector for Sarvam Cowork: MCP over HTTP with `find_page`, `check_reading` and `open_page`. It only reads, and costs no credits. See [cowork/README.md](../cowork/README.md) |
 | `GET /api/cron` | Vercel, with `CRON_SECRET` | Deletes copied voices after 24 hours and unfinished pages after 30 days |
 

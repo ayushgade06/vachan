@@ -2,7 +2,7 @@
 import { tag } from '@/lib/languages'
 import { ChevronLeft, ChevronRight, Download, Pause, Play, Volume2 } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { TimelineItem, WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
 import { useT } from './client'
@@ -16,6 +16,8 @@ const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
 export function Player(p: {
   id: string; ui: string; talk: boolean; title: string; book: string; author: string; reader: string; synthetic: boolean; language: Lang; seconds: number; repaired: number; timeline: TimelineItem[]
   spoken: { title: boolean; repairs: boolean; previously: boolean; picture: boolean }; picture: string | null; words: WordNote[]; previously: string | null; next: string | null; previous: string | null
+  /** For a book of several pages: `auto` starts a new page by itself, and the callbacks mark the page's first and last moment. */
+  auto?: boolean; onStart?: () => void; onEnd?: () => void; above?: ReactNode; below?: ReactNode
 }) {
   const t = useT(), lang = tag(p.language)
   const audio = useRef<HTMLAudioElement>(null), helper = useRef<HTMLAudioElement>(null), box = useRef<HTMLElement>(null)
@@ -65,6 +67,9 @@ export function Player(p: {
     ...(announce && p.spoken.picture ? ['picture' as const] : []),
     'page',
   ], [announce, p.spoken])
+
+  // The same audio element goes on to the next page: phones refuse to start a new one without a tap.
+  useEffect(() => { if (p.auto) { setTime(0); begun.current = true; cue(parts()[0], 0, true) } }, [p.id]) // eslint-disable-line
 
   const toggle = useCallback(() => {
     const a = audio.current!
@@ -127,6 +132,7 @@ export function Player(p: {
     if (part !== 'page') return cue(order[i + 1] ?? 'page', order[i + 1] === 'page' || !order[i + 1] ? time : 0, true)
     setPlaying(false); setTold(t('listen.end'))
     try { localStorage.removeItem(store) } catch { /* as above */ }
+    p.onEnd?.()
   }
   const clock = (s: number) => [Math.floor(s / 60), Math.floor(s % 60)]
   const [m, s] = clock(time), [tm, ts] = clock(p.seconds)
@@ -137,6 +143,7 @@ export function Player(p: {
   ]
   return (
     <main className="listen" id="main">
+      {p.above}
       <div>
         <h1 lang={lang}>{p.title}</h1>
         <p className="by" lang={lang}>{[p.book, p.author].filter(Boolean).join(', ')}</p>
@@ -160,6 +167,8 @@ export function Player(p: {
       </section>
       <p className="sr" role="status">{told}</p>
       {problem && <p className="problem" role="alert">{problem}</p>}
+
+      {p.below}
 
       {words && (
         <div className="now" lang={lang}>
@@ -203,7 +212,7 @@ export function Player(p: {
         <Link className="btn" href="/">{t('listen.readOne')}</Link>
       </div>
 
-      <audio ref={audio} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={ended} onError={() => { if (begun.current) { setPlaying(false); setProblem(t('error.generic')) } }}
+      <audio ref={audio} preload="none" onPlay={() => { setPlaying(true); if (part === 'page') p.onStart?.() }} onPause={() => setPlaying(false)} onEnded={ended} onError={() => { if (begun.current) { setPlaying(false); setProblem(t('error.generic')) } }}
         onTimeUpdate={(e) => { if (part !== 'page') return; const x = e.currentTarget.currentTime; setTime(x); try { localStorage.setItem(store, x.toFixed(1)) } catch { /* as above */ } }} />
       <audio ref={helper} preload="none" src={`/help/${p.ui}.mp3`} />
     </main>

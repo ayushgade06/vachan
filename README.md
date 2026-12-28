@@ -16,6 +16,8 @@ Built for the Sarvam Year-End Hackathon 2026. Track: **Read More Books**.
 
 **With a microphone.** Open the [app](https://vachan-gamma.vercel.app), press *Read this aloud*, and read two sentences aloud. Leave a word out on purpose. No account is needed.
 
+**With friends.** Open the [example club](https://vachan-gamma.vercel.app/club/example-club-idgah), five pages of *Idgah* read by five computer voices, and play it as one book. Then press *Start a club*.
+
 ## The five judging questions, and where to look
 
 | Question | Where to look |
@@ -37,6 +39,12 @@ Reading resolutions fail because nobody is waiting for you to read. Meanwhile, p
 3. **Fix.** Read that sentence again, or let a copy of your own voice say it. The copy needs your spoken permission, every sentence it speaks is labelled, and it is deleted when you publish.
 4. **Say it back.** The page is hidden and you retell it from memory. You see what you remembered, and the book's own line for what you missed. The page comes back about 1, 3 and 9 days later, each gap longer than the last. Your retelling opens the next page for the listener. Your shelf counts the days you read in a row.
 5. **Give it away.** Out comes a talking book: a link that works by ear and keyboard alone, and an EPUB 3 file with the voice synchronised to the text.
+
+## Read a book with a club
+
+Two to fifteen people take a page each, read it aloud, and the club gets one talking book that moves from reader to reader by itself. You join by a link. A page you choose is yours for three days, then it is free again. A page nobody has read yet is named when the book reaches it.
+
+Every page has a place to talk about it. It opens only after you have read or heard that page, and the server checks this, so nobody spoils the story. You see how the others retold a page after you have told it yourself. A club shows pages finished and minutes read. It never shows one member's mistakes, accuracy or speed to another.
 
 The Hindi sample goes on for five pages of Premchand's *Idgah*, so there is a next page to want.
 
@@ -114,7 +122,7 @@ Built with Next.js 16, React 19, TypeScript, Postgres (Neon), Vercel Blob and ff
 
 ## Privacy
 
-There are no accounts. A signed cookie marks which pages are yours. Recordings are private until you publish, and deleting a page deletes its files and its link. Copied voices go at publication or after 24 hours; unfinished pages after 30 days. Audio, photos and text are sent to Sarvam for processing. The agent looks words up on the web; its conversation is deleted after each page. If a listener asks the page helper something, their voice goes to Sarvam Voice Agents, which keeps a log of calls for the site's owner.
+You do not need an account. A signed cookie marks which pages are yours. If you want the same pages on another device, you can sign in with a code sent to your email; the address is kept by Neon's sign-in service in our database and shown to nobody. A club sees the name you give it and nothing else. *Delete everything about me* on the account page removes your pages, recordings, links, clubs, messages and sign-in at once. Recordings are private until you publish, and deleting a page deletes its files and its link. Copied voices go at publication or after 24 hours; unfinished pages after 30 days. Audio, photos and text are sent to Sarvam for processing. The agent looks words up on the web; its conversation is deleted after each page. If a listener asks the page helper something, their voice goes to Sarvam Voice Agents, which keeps a log of calls for the site's owner.
 
 ## Limits
 

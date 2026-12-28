@@ -16,10 +16,11 @@
     "migrate": "node --env-file=.env --env-file-if-exists=.env.local scripts/migrate.ts",
     "agent": "node --env-file=.env scripts/agent.ts",
     "accuracy": "node --env-file=.env scripts/accuracy.ts",
-    "test:db": "node --env-file=.env --test tests/db.check.ts",
+    "test:db": "node --env-file=.env --env-file-if-exists=.env.test --test tests/db.check.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@neon/auth": "^0.10.0",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/blob": "^3.0.1",
     "fflate": "^0.8.4",
@@ -28,7 +29,8 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sarvamai": "^1.1.25"
+    "sarvamai": "^1.1.25",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -36,6 +38,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "typescript": "^7.1.2"
   }
 }

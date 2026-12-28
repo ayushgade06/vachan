@@ -12,6 +12,7 @@ npx vercel env add CRON_SECRET production --sensitive       # openssl rand -hex 
 npm run migrate                                             # creates the tables; safe to run again
 npm run agent                                               # creates or updates the word-notes agent; safe to run again
 node --env-file=.env --env-file-if-exists=.env.local scripts/make-sample.ts   # the finished sample
+node --env-file=.env --env-file-if-exists=.env.local scripts/make-club.ts     # the example club
 npx vercel deploy --prod
 ```
 

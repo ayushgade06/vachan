@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import samples from '@/lib/samples.json'
 import scans from '@/lib/scans.json'
+import { placeFor, take } from '@/lib/places'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
 import { remove, save } from '@/lib/files'
@@ -30,6 +31,11 @@ export const POST = route(async (req) => {
     previous = p?.id ?? null
   }
 
+  // A page can be read for a club or for someone who asked. The claim is checked here, and the page is tied to it once it exists.
+  const place = await placeFor(body, reader)
+  if (place?.pageId) return Response.json({ pageId: place.pageId, status: 'reading' })
+  if (place?.sample) body.sampleId = place.sample
+
   const insertText = async (text: string, page: { sample: string | null; title: string; author: string; lang: Lang; source: string | null; rights: string; status: string }) => {
     const list = text.split(/\n+/).flatMap((para, p) => splitSentences(para).map((t) => ({ text: t, paragraph: p }))).map((s, position) => ({ ...s, position }))
     if (!list.length) throw new ApiError(400, 'text', 'There are no words to read in that text.')
@@ -41,6 +47,7 @@ export const POST = route(async (req) => {
         insert into sentences (page_id, position, paragraph, text, original_text)
         select p.id, x.position, x.paragraph, x.text, x.text from p, jsonb_to_recordset(${JSON.stringify(list)}::jsonb) as x(position int, paragraph int, text text)
       ) select id from p`
+    if (place) await take(place, row.id, reader)
     return Response.json({ pageId: row.id, status: page.status }, { status: 201 })
   }
 
@@ -51,11 +58,11 @@ export const POST = route(async (req) => {
   }
 
   const scan = scans.find((x) => x.id === body.scanId)
-  const lang = scan ? scan.lang : body.language
+  const lang = scan ? scan.lang : place?.language ?? body.language
   if (!isLang(lang)) throw new ApiError(400, 'language', 'Choose the language of the page.')
   const rights = scan ? 'public-domain' : body.rightsBasis
   if (typeof rights !== 'string' || !RIGHTS.includes(rights)) throw new ApiError(400, 'rights', 'Confirm that this page may be shared.')
-  const title = scan?.title ?? clean(body.title), author = scan?.author ?? clean(body.author, 80)
+  const title = scan?.title ?? (clean(body.title) || place?.title || ''), author = scan?.author ?? (clean(body.author, 80) || place?.author || '')
 
   if (typeof body.text === 'string' && !scan) {
     if (body.text.length > 6000) throw new ApiError(413, 'too_large', 'That is more than a page. Paste up to 6,000 characters.')
@@ -82,5 +89,6 @@ export const POST = route(async (req) => {
     insert into pages (reader_id, previous_id, sample_id, book_title, author, language, source_url, rights_basis, image_key, image_type, parse_job_id, status)
     values (${reader}, ${previous}, ${scan ? `scan-${scan.id}` : null}, ${title}, ${author}, ${lang}, ${scan?.sourceUrl ?? null}, ${rights}, ${key.value}, ${kind.type}, ${job.value}, 'parsing')
     returning id`
+  if (place) await take(place, row.id, reader)
   return Response.json({ pageId: row.id, status: 'parsing' }, { status: 201 })
 })

@@ -106,3 +106,14 @@ Pages photographed before today keep the old boxes. Sample pages have no photo, 
 These were seen in other projects and written again for a reading app. Quizzes and reading clubs were left out: the retelling already asks about the page, and a club would need accounts.
 
 **The connector in Cowork.** Added on 28 December to the author's own Cowork. The form said "Couldn't save the MCP server", but it was saved and active within minutes. In a chat, the agent first said Vachan was not connected; after "Use" was pressed it called two tools and named the Marathi page of the day correctly. Scheduled tasks have not been tried.
+
+**Clubs, the same afternoon.** This reverses "reading clubs were left out" above.
+
+| Change | Why |
+|---|---|
+| Reading clubs that make one talking book (`lib/clubs.ts`) | A promise to three friends is harder to drop than a promise to yourself, and a book is too long for one reader. A club needs no account: the cookie is enough |
+| Signing in is optional, by email code, without passwords or Google | It only carries your shelf to another device. Neon's shared Google keys are meant for trying things out, not for real users |
+| The talk about a page opens after you finish it, and other retellings after your own | Knowing the end, or someone else's words, spoils both the story and the remembering |
+| No whole-book EPUB for clubs | `lib/epub.ts` writes one page. Each page still has its own file |
+| Pages in a club do not open with the last reader's recap | The next reader may finish first, and a finished page is not made again |
+| The example club is read by five computer voices and says so | An empty club shows nothing, and invented members would be a lie |

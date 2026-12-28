@@ -2,9 +2,9 @@
 
 | What | Command | Covers |
 |---|---|---|
-| Logic, 80 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector |
-| Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. Uses the real database |
-| Browser, 26 tests | `npm run test:e2e` | Below |
+| Logic, 84 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector, claims on a club's pages, when a talk opens, names |
+| Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. A guest is joined to an account once, without losing or doubling a row. Uses the database in `.env.test`, or `.env` |
+| Browser, 30 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |
 | Ten languages | `node --env-file=.env scripts/walk.ts <site> hi1,mr1,… --repair --recap` | A page in each language from reading to talking book, voice repair included |
 | EPUB | [EPUBCheck](https://github.com/w3c/epubcheck) 5.3.0 | Two sample books, a Marathi one and one with notes: no errors or warnings |
@@ -30,6 +30,13 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 13. A page told back two days ago is offered again on the first screen, one told back today is not, and a missed point shows the book's own line. The test writes the retelling into the database, because no one can wait two days. It also checks the count of days read in a row.
 14. The Cowork page, a link that opens the first screen in a chosen language, and the connector over HTTP.
 15. A page read in another language, with Sarvam's side played by the test, and the message when it is refused.
+
+16. Clubs (`clubs.spec.ts`), with three separate visitors: two people make one book by claiming, reading and publishing different pages. The talk about a page is closed on the server until it was read or heard, and a page cannot be "heard" faster than it plays. A stranger with the public link cannot see the invitation, the talk or who is still reading, and is refused every action. A removed member cannot return with the old link.
+17. A claim older than three days can be taken by someone else.
+18. The example club goes from page 1 to page 2 by itself.
+19. Signing in on two browsers gives one shelf, a second browser's own page is kept when asked, signing out clears both cookies, and deleting the account removes the sign-in user.
+
+Tests 16 to 19 run only against a local server, on a separate branch of the database (`.env.test`). They publish pages without a voice, straight into that database, so they cost nothing; test 1 publishes the real way. The sign-in service keeps only a hash of a code, so the test finds the code by trying all million.
 
 The first journey also saves the picture to share, for two different lines. Test 13 also downloads the calendar file and counts its three reminders.
 
