@@ -1,9 +1,9 @@
-import { clubView, findClub, MOST_MEMBERS, nextFor, slotsOf, type Club } from '@/lib/clubs'
+import { classCode, clubView, findClub, MOST_MEMBERS, nextFor, slotsOf, type Club } from '@/lib/clubs'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
 import { line } from '@/lib/notes'
 import { needName } from '@/lib/people'
-import { route } from '@/lib/route'
+import { publicId as newId, route } from '@/lib/route'
 import { currentReader, ensureReader } from '@/lib/session'
 
 const uuid = (v: unknown) => { if (typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v)) throw new ApiError(404, 'not_found', 'Not found.'); return v }
@@ -47,21 +47,23 @@ export const POST = route(async (req, { publicId }) => {
       if (!got) throw new ApiError(409, 'taken', 'Someone else has just taken this page.')
       break
     }
-    case 'release': { // your own claim, or any claim if you are the host
+    case 'release': { // your own claim. The host: any claim, and a finished page too. It leaves the book and stays its reader's
       member()
       await sql`update club_pages c set claimed_by = null, claimed_at = null, page_id = null where c.id = ${uuid(body.page)} and c.club_id = ${club.id}
-        and (c.claimed_by = ${reader} or ${club.isHost}) and not exists (select 1 from publications b where b.page_id = c.page_id)`
+        and (${club.isHost} or (c.claimed_by = ${reader} and not exists (select 1 from publications b where b.page_id = c.page_id)))`
       break
     }
     case 'remove': {
       host()
       const [gone] = await sql`update members set removed_at = now() where id = ${uuid(body.member)} and club_id = ${club.id} and reader_id <> ${reader} returning reader_id`
-      if (gone) await freeClaims(club, gone.reader_id)
+      // The old invitation stops working, because a new browser would look like a new person.
+      if (gone) { await freeClaims(club, gone.reader_id); await sql`update clubs set invite = ${club.classroom ? classCode() : newId()} where id = ${club.id}` }
       break
     }
     case 'leave': {
       member()
-      const [next] = club.isHost ? await sql`select reader_id from members where club_id = ${club.id} and reader_id <> ${reader} and removed_at is null order by joined_at limit 1` : []
+      // A class ends when its teacher goes: a pupil must never see what the teacher saw.
+      const [next] = club.isHost && !club.classroom ? await sql`select reader_id from members where club_id = ${club.id} and reader_id <> ${reader} and removed_at is null order by joined_at limit 1` : []
       await sql.transaction([
         sql`delete from members where club_id = ${club.id} and reader_id = ${reader}`,
         ...(next ? [sql`update clubs set host = ${next.reader_id} where id = ${club.id}`] : club.isHost ? [sql`update clubs set ended_at = coalesce(ended_at, now()) where id = ${club.id}`] : []),

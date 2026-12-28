@@ -5,7 +5,10 @@ import { line } from '@/lib/notes'
 import { route } from '@/lib/route'
 import { ensureReader } from '@/lib/session'
 
-/** Two people reporting the same thing hides it until the site's owner has looked. */
+/**
+ * Two people reporting the same thing hides it until the site's owner has looked. A new browser costs nothing, so only
+ * people who signed in are counted. In a club, where only members can report a comment, every member is.
+ */
 const ENOUGH = 2
 
 export const POST = route(async (req) => {
@@ -18,7 +21,7 @@ export const POST = route(async (req) => {
   const [{ n }] = await sql`select count(*)::int as n from reports where reader_id = ${reader} and created_at > now() - interval '1 day'`
   if (n >= 20) throw new ApiError(429, 'many', 'That is enough for one day. Try again tomorrow.')
   await sql`insert into reports (kind, target_id, reader_id, reason) values (${kind}, ${id}, ${reader}, ${line(body.reason, 300)}) on conflict do nothing`
-  const full = sql`(select count(*) from reports where kind = ${kind} and target_id = ${id}) >= ${ENOUGH}`
+  const full = sql`(select count(*) from reports r where kind = ${kind} and target_id = ${id} and (kind = 'comment' or exists (select 1 from people p where p.reader_id = r.reader_id and p.user_id is not null))) >= ${ENOUGH}`
   if (kind === 'comment') await sql`update comments set hidden_at = now() where id = ${id} and hidden_at is null and ${full}`
   if (kind === 'request') await sql`update requests set hidden_at = now() where id = ${id} and hidden_at is null and ${full}`
   if (kind === 'page') await sql`update publications set hidden_at = now() where id = ${id} and hidden_at is null and ${full}`

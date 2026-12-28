@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Mast } from '@/components/Mast'
+import { Report } from '@/components/Report'
 import { running, table } from '@/lib/contest'
 import { fill } from '@/lib/i18n-client'
 import { tag } from '@/lib/languages'
@@ -25,10 +26,10 @@ export default async function Page() {
           <h2 id="clubs">{t['fort.clubs']}</h2>
           {!clubs.length && <p>{t['fort.none']}</p>}
           <ol>{clubs.map((c) => (
-            <li key={c.id}><div><b><Link href={`/club/${c.id}`}>{c.name}</Link></b><span className="hint" lang={tag(c.language)}>{c.title}</span><span className="hint">{fill(t['fort.pages'], { n: c.pages })}. {fill(t['fort.told'], { n: c.told })}.</span></div><strong>{fill(t['fort.points'], { n: c.points })}</strong></li>
+            <li key={c.id}><div><b><Link href={`/club/${c.id}`}>{c.name}</Link></b><span className="hint" lang={tag(c.language)}>{c.title}</span><span className="hint">{fill(t['fort.pages'], { n: c.pages })}. {fill(t['fort.told'], { n: c.told })}.</span></div><strong>{fill(t['fort.points'], { n: c.points })}</strong><Report kind="club" target={c.id} name={c.name} /></li>
           ))}</ol>
         </section>
-        <div className="stack"><p>{t['fort.how']}</p><Link className="btn" style={{ justifySelf: 'start' }} href="/club/new">{t['club.start']}</Link></div>
+        <div className="stack"><p>{t['fort.how']} {t['fort.first']}</p><Link className="btn" style={{ justifySelf: 'start' }} href="/club/new">{t['club.start']}</Link></div>
       </main>
     </>
   )

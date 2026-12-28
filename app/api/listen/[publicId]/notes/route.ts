@@ -31,6 +31,6 @@ export const POST = route(async (req, { publicId }) => {
   if (!norm(text)) throw new ApiError(422, 'silent', 'Nothing was heard. Check your microphone and try again.')
   const translated = lang === p.language ? null : await translate(text.slice(0, 1000), lang, p.language, meter).catch(() => null)
   const key = await save('notes', await encodeMp3(resample(pcm, 24000)), 'audio/mpeg', 'mp3')
-  await sql`insert into notes (publication_id, audio_key, text, translated, language) values (${p.id}, ${key}, ${text}, ${translated}, ${lang})`
+  await sql`insert into notes (publication_id, audio_key, text, translated, language, reader_id) values (${p.id}, ${key}, ${text}, ${translated}, ${lang}, ${listener})`
   return Response.json({ ok: true, text }, { status: 201 })
 })

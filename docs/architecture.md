@@ -55,7 +55,7 @@ An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP ove
 
 **Who you are is still one signed cookie.** Every check of "is this yours?" compares that id, and nothing else. Signing in only decides which id the cookie holds. `people` ties an id to a user at Neon's Managed Better Auth, which sends the six-digit code and checks it (`lib/auth.ts`, `app/api/account/route.ts`). When a browser with pages of its own signs in to an existing account, it is asked, and then `merge` in `lib/people.ts` moves every row to the account in one transaction. A reader who already has an account can never be merged into another.
 
-**A club has two secrets.** `public_id` opens the shelf and the book. `invite` lets someone join. So a club can be shown to strangers without letting them in. A removed member keeps a row that says so, and the old link does not work for them.
+**A club has two secrets.** `public_id` opens the shelf and the book. `invite` lets someone join. So a club can be shown to strangers without letting them in. A removed member keeps a row that says so, and the invitation changes, because a new browser would look like a new person.
 
 **The state of a page is worked out, not stored** (`stateOf` in `lib/clubs.ts`): finished if it is published, free if nobody claimed it or the claim is three days old, else kept or being read. Taking a page is one `update` with the rule in its `where`, so two people cannot both get it. Reading a claimed page is the ordinary reading flow. The claim is checked when the page is made (`lib/places.ts`).
 
@@ -65,7 +65,7 @@ An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP ove
 
 **Coming back** (`lib/due.ts`). The wait doubles from the day of reading: 1, 3, 9 and about 27 days, then no more. Under half remembered means tomorrow. The rule needs two dates and the last result, so nothing is scheduled. `tellings` keeps which points were remembered each time, not what was said. `slips` keeps a word that was wrong and then read right. `lib/gaps.ts` and `lib/streak.ts` are plain functions over data that was already there, and the plan is one JSON value on the reader.
 
-**Requests** (`lib/requests.ts`) use the same three-day rule as club pages. Taking a request for a club also adds the page to the end of the club's book. **The library** (`lib/library.ts`) is one query, and the only place that lists pages: it takes what a reader has ticked and nobody has had hidden. Two reports by different people hide an entry until the site's owner looks. The page's own link goes on working, so two strangers cannot take someone's page away from its listener.
+**Requests** (`lib/requests.ts`) use the same three-day rule as club pages. Taking a request for a club also adds the page to the end of the club's book. **The library** (`lib/library.ts`) is one query, and the only place that lists pages: it takes what a reader has ticked and nobody has had hidden. Two reports by different people who have signed in hide an entry until the site's owner looks: a new browser costs nothing, so guests' reports are kept but do not count. The page's own link goes on working, so two strangers cannot take someone's page away from its listener.
 
 **Fixing a published page.** `reopen` sets the page back to reading. The publication stays, so the link plays the old recording until the page is published again under the same address. That also closes every listener's mark, because the marks were about the old recording.
 
@@ -73,7 +73,7 @@ An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP ove
 
 **The fortnight** (`lib/contest.ts`) is worked out on each visit from pages and retellings. Nothing is stored except that a club joined, so points cannot drift from what was read. **What to read next** (`lib/next.ts`) compares the length of sentences and words; the advice uses the share of words the reader had to fix on their own last page. **Your reading** (`lib/me.ts`) needs no table of its own either.
 
-**A class** is a club with `classroom` set. `clubView` is the one place that decides what a visitor gets: a stranger gets no pages, a pupil only their own name, the teacher names and finished pages but no link to a recording. The talk, the vote, the library, the fortnight and the club's book are refused on the server.
+**A class** is a club with `classroom` set. `clubView` is the one place that decides what a visitor gets: a stranger gets no pages, a pupil only their own name, the teacher names and finished pages but no link to a recording. When the teacher leaves, the class ends, so that no pupil inherits what the teacher saw. The talk, the vote, the library, the fortnight and the club's book are refused on the server.
 
 **The reminder** (`lib/push.ts`, `public/sw.js`). The job marks the day first and sends afterwards, so a job that starts twice sends once. The server posts only to the push services of Chrome, Firefox, Safari and Edge, because an open address would let a visitor make our server call anything. A browser that no longer wants reminders is forgotten. On Vercel's free plan a daily job starts at any minute of its hour.
 
@@ -89,3 +89,5 @@ An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP ove
 - Uploads are recognised by their bytes, not their names, and limited in size.
 - Pages run under a content security policy with a fresh nonce. Requests from other sites are refused.
 - Spending is limited per reader and per day in the database, under a lock, so parallel requests cannot pass the limit together.
+- Sign-in codes and requests for pages are also limited per network and, for codes, per email address (`lib/often.ts`). Only a keyed hash of either is stored, for seven days at most.
+- A page marked "a second listener has checked it" may have been checked by its own reader in another browser. We cannot tell.

@@ -122,6 +122,10 @@ test('two people make one book, and a stranger can change nothing', async ({ pag
   await expect(friend.getByText('You are no longer in this club.')).toBeVisible()
   expect((await friend.request.post(`/api/clubs/${id}`, { data: { action: 'join', invite: invite.split('join=')[1] } })).status()).toBe(403)
   expect((await friend.request.get(talk)).status()).toBe(403)
+  // A new browser with the old link is not let in either. The host can take the page of someone who left out of the book.
+  expect((await stranger.request.post(`/api/clubs/${id}`, { data: { action: 'join', invite: invite.split('join=')[1], myName: 'Ravi again' } })).status()).toBe(403)
+  await page.getByRole('button', { name: 'Take out of the book: Page 2' }).click()
+  await expect(page.getByText('1 of 5 pages finished.')).toBeVisible()
 
   // Ended: nothing more can be claimed, and the book still plays.
   await page.getByRole('button', { name: 'End the club' }).click()

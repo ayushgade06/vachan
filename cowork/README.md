@@ -31,5 +31,5 @@ A real chat from 28 December 2026:
 - "Find me a page to read in Marathi today."
 - "Ask me about this page, one question at a time: https://vachan-gamma.vercel.app/listen/sample-idgah-hindi"
 - "How is this club getting on? https://vachan-gamma.vercel.app/club/example-club-idgah"
-- "Is anyone waiting for a Hindi page?"
+- "Is anyone waiting for a Hindi page?" This and the one above were tried in Cowork on 28 December: it used both tools and answered correctly.
 - As a scheduled task, every evening: "Use Vachan. Find me a Hindi page to read. Send me the question and the link."

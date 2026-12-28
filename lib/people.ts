@@ -41,6 +41,7 @@ export const mergeQueries = (sql: Sql, from: string, to: string) => [
   sql`update requests set reader_id = ${to} where reader_id = ${from}`,
   sql`update requests set claimed_by = ${to} where claimed_by = ${from}`,
   sql`update ears e set reader_id = ${to} where reader_id = ${from} and not exists (select 1 from ears x where x.publication_id = e.publication_id and x.sentence is not distinct from e.sentence and x.reader_id = ${to})`,
+  sql`update notes set reader_id = ${to} where reader_id = ${from}`,
   sql`update pushes set reader_id = ${to} where reader_id = ${from}`,
   sql`update people a set name = coalesce(nullif(a.name, ''), g.name), plan = coalesce(a.plan, g.plan) from people g where a.reader_id = ${to} and g.reader_id = ${from}`,
   sql`delete from people where reader_id = ${from}`,
@@ -63,17 +64,17 @@ export async function forgetPerson(reader: string) {
   const sql = db()
   await forgetVoice(reader).catch(() => {}) // the daily job deletes it within 24 hours if this fails
   const pages = await sql`select id from pages where reader_id = ${reader}`
-  const files = (await Promise.all(pages.map((p) => pageFiles(p.id)))).flat()
+  const files = [...(await Promise.all(pages.map((p) => pageFiles(p.id)))).flat(), ...(await sql`select audio_key from notes where reader_id = ${reader}`).map((n) => n.audio_key)]
   const [me] = await sql`select user_id from people where reader_id = ${reader}`
   await sql.transaction([
     ...(me?.user_id ? [sql`delete from neon_auth."user" where id::text = ${me.user_id}`] : []), // its sessions go with it
     sql`delete from pages where reader_id = ${reader}`,
-    // A club with other members goes on, hosted by whoever has been there longest.
-    sql`update clubs c set host = n.reader_id from (select distinct on (club_id) club_id, reader_id from members where reader_id <> ${reader} and removed_at is null order by club_id, joined_at) n where n.club_id = c.id and c.host = ${reader}`,
+    // A club with other members goes on, hosted by whoever has been there longest. A class ends: no pupil may take the teacher's place.
+    sql`update clubs c set host = n.reader_id from (select distinct on (club_id) club_id, reader_id from members where reader_id <> ${reader} and removed_at is null order by club_id, joined_at) n where n.club_id = c.id and c.host = ${reader} and not c.classroom`,
     sql`delete from clubs where host = ${reader}`,
     sql`update club_pages set claimed_by = null, claimed_at = null where claimed_by = ${reader}`,
     sql`update requests set claimed_by = null, claimed_at = null, club_id = null where claimed_by = ${reader}`,
-    ...['members', 'heard', 'comments', 'reports', 'votes', 'requests', 'ears', 'pushes', 'people'].map((t) => sql.query(`delete from ${t} where reader_id = $1`, [reader])),
+    ...['members', 'heard', 'comments', 'reports', 'votes', 'requests', 'ears', 'pushes', 'notes', 'people'].map((t) => sql.query(`delete from ${t} where reader_id = $1`, [reader])),
   ]) // what was spent today stays counted, under an id that no longer means anyone
   await remove(files)
 }

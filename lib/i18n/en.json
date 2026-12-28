@@ -576,5 +576,9 @@
   "remind.due": "What do you still remember of {title}?",
   "error.class": "This is not available in a school class.",
   "error.meet": "Choose a day and time within the next year.",
-  "error.push": "This browser's notification service is not supported."
+  "error.push": "This browser's notification service is not supported.",
+  "fort.first": "A club is listed here as soon as it has one point.",
+  "error.three": "You already have three pages to read. Finish one, or give one back.",
+  "club.takeOut": "Take out of the book",
+  "wish.again": "Offer it to other readers"
 }

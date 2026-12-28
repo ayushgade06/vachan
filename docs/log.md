@@ -151,3 +151,5 @@ These were seen in other projects and written again for a reading app. Quizzes a
 | A class shows the teacher less than a club shows a member | Children's recordings are nobody's to hand round. No scores either |
 | The reminder says "about 8" and "up to an hour late" | That is what the free plan promises |
 | The word "fixed" became "repaired" in the rules | The translation had made it "decided" |
+
+**A security review before the last deploy** read all the new code and found nine things. All were fixed. The three that mattered: a pupil became the teacher when the teacher left, one visitor could hide any library page by reporting it from two browsers, and a removed member could come back in a new browser.

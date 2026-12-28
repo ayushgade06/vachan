@@ -33,5 +33,6 @@ export async function table(only: string | null = null) {
   ])
   const points = score(days as Day[])
   return clubs.map((c) => ({ id: c.public_id as string, name: c.name as string, title: c.title as string, language: c.language as Lang, ...(points.get(c.id) ?? { pages: 0, told: 0, points: 0 }) }))
+    .filter((c) => only || c.points > 0) // a name alone is not worth a place in public
     .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
 }

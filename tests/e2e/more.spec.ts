@@ -117,6 +117,11 @@ test('in a class only the teacher sees who finished which page', async ({ page, 
   await axe(stranger)
   const agent = await (await page.request.post('/api/mcp', { data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'club_status', arguments: { link: `https://x.test/club/${id}` } } } })).json()
   expect(agent.result.isError).toBe(true)
+  // When the teacher goes the class ends. No pupil takes their place, and Tiger keeps the page.
+  expect((await c.act('leave')).status()).toBe(200)
+  const after = await c.view(two)
+  expect([after.host, after.ended, after.pages[0].by, after.members.length]).toEqual([false, true, null, 1])
+  expect((await c.view(one)).pages[0].publicId).toBeTruthy()
   expect(errors).toEqual([])
 })
 

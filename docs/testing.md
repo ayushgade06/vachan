@@ -37,11 +37,11 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 19. Signing in on two browsers gives one shelf, a second browser's own page is kept when asked, signing out clears both cookies, and deleting the account removes the sign-in user.
 
 20. A request (`waiting.spec.ts`) goes from asked to claimed to read to thanked across two browsers. A third can neither take it, remove it nor see the link.
-21. A page that is not ticked never appears in the library, and nobody else can tick it. Two different people reporting a page take it out; one person reporting twice does not.
+21. A page that is not ticked never appears in the library, and nobody else can tick it. Two people with accounts reporting a page take it out; one of them reporting twice, or guests in new browsers, do not.
 22. A friend reads the same page, a second listener marks a sentence, the reader settles one mark and opens the page again for another, and a listen is counted once per visitor and never for the reader.
 
 23. A club joins the fortnight and gets two points, two members vote and move a vote, and the host sets a day to meet with questions and a calendar file (`more.spec.ts`). A member cannot do what the host can.
-24. A class: two pupils join with the code. The teacher sees who finished which page and gets no link to the recording. A pupil sees no other name. A stranger and the Cowork tool see nothing.
+24. A class: two pupils join with the code. The teacher sees who finished which page and gets no link to the recording. A pupil sees no other name. A stranger and the Cowork tool see nothing. When the teacher leaves, the class ends.
 25. The reading page counts one page, its pace and one first.
 26. The reminder refuses every address that is not a browser's push service.
 27. The scene with parts (`part.spec.ts`): the computer reads, stops at each of the reader's three lines and goes on by itself after them. The page is published and names the computer's voices. Deleting it leaves the shared recordings for the next visitor. This one uses real speech recognition and speaks one title.

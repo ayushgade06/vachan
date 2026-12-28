@@ -81,8 +81,8 @@ export async function clubView(club: Club, reader: string | null) {
   const pages = (club.classroom && !inside ? [] : slots).map((s) => {
     const state = stateOf(s), mine = !!reader && (state === 'finished' ? s.page_reader === reader : state !== 'free' && s.claimed_by === reader)
     return {
-      id: s.id, n: s.position + 1, first: s.title || opening(s.sample_id) || s.page_title || '', sampleId: s.sample_id, state, mine, pageId: mine ? s.page_id : null, publicId: club.classroom && !mine ? null : s.public_id,
-      by: club.classroom && !names ? null : state === 'finished' ? (inside && s.claimer) || s.reader_name || null : inside && state !== 'free' ? s.claimer : null, synthetic: !!s.synthetic, seconds: s.seconds ?? 0,
+      id: s.id, n: s.position + 1, first: s.title || opening(s.sample_id) || (club.classroom && !mine ? '' : s.page_title) || '', sampleId: s.sample_id, state, mine, pageId: mine ? s.page_id : null, publicId: club.classroom && !mine ? null : s.public_id,
+      by: club.classroom && (!names || state !== 'finished') ? null : state === 'finished' ? (inside && s.claimer) || s.reader_name || null : inside && state !== 'free' ? s.claimer : null, synthetic: !!s.synthetic, seconds: s.seconds ?? 0,
       open: !club.classroom && talkOpen({ member: inside, finished: state === 'finished', mine: s.page_reader === reader, heard: !!s.heard_at }), talk: inside ? s.talk : 0,
     }
   })

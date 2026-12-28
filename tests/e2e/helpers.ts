@@ -20,6 +20,11 @@ export const narrow = async (page: Page) => {
   }
   await page.setViewportSize(was)
 }
+/** Makes this visitor someone with an account, as far as the database knows. */
+export async function signedIn(page: Page) {
+  const reader = (await page.context().cookies()).find((c) => c.name === 'vachan_reader')!.value.split('.')[0]
+  await db()`insert into people (reader_id, user_id) values (${reader}, ${`test-${crypto.randomUUID()}`}) on conflict (reader_id) do update set user_id = excluded.user_id`
+}
 /** Publishes a page without a voice, so a test costs nothing. The real way is the first test in app.spec.ts. */
 export async function publishFree(pageId: string, reader: string, listed = false) {
   const id = crypto.randomUUID().replaceAll('-', '').slice(0, 22)

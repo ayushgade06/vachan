@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { db } from '../../lib/db.ts'
 import samples from '../../lib/samples.json' with { type: 'json' }
-import { axe, faults, narrow, publishFree } from './helpers.ts'
+import { axe, faults, narrow, signedIn, publishFree } from './helpers.ts'
 
 test.skip(!!process.env.BASE_URL, 'These write to the test database.')
 const visitor = async (browser: Browser) => (await browser.newContext()).newPage()
@@ -87,8 +87,10 @@ test('only what a reader has ticked is in the library, and two reports take it o
   await other.getByRole('listitem').filter({ hasText: 'Open Reader' }).first().getByRole('button', { name: /^Report/ }).click()
   await expect(other.getByText('The report was sent.')).toBeVisible()
   await other.request.post('/api/reports', { data: { kind: 'page', target: open.publicId } }) // the same person counts once
+  const report = (who: typeof third) => who.request.post('/api/reports', { data: { kind: 'page', target: open.publicId } })
+  await signedIn(other); await report(other); await report(third); await report(await visitor(browser)) // new browsers are not new people
   expect(await (await other.request.get('/library')).text()).toContain(open.publicId)
-  await third.request.post('/api/reports', { data: { kind: 'page', target: open.publicId } })
+  await signedIn(third); await report(await visitor(browser)); await report(third)
   expect(await (await other.request.get('/library')).text()).not.toContain(open.publicId)
 })
 

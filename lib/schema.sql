@@ -291,3 +291,6 @@ create index if not exists pushes_reader on pushes (reader_id);
 
 -- A member is named to others by this id, never by the reader id in their cookie.
 alter table members add column if not exists id uuid not null default gen_random_uuid();
+
+-- Who left a note, only so that deleting everything about a person finds it. It is never shown.
+alter table notes add column if not exists reader_id text;

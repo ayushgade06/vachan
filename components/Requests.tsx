@@ -43,7 +43,7 @@ export function Requests({ initial, language, name, clubs }: { initial: Asked[];
         <section className="shelf inpage" aria-labelledby="mine"><h2 id="mine">{t('wish.mine')}</h2><ul>{mine.map((r) => (
           <li key={r.id}>{about(r)}
             {r.publicId ? <Link className="btn solid" href={`/listen/${r.publicId}`}><Headphones aria-hidden />{t('wish.listen')}</Link>
-              : <button className="btn quiet danger" disabled={!!busy} aria-label={`${t('wish.remove')}: ${r.title}`} onClick={() => void act(r.id, { action: 'remove' })}>{t('wish.remove')}</button>}
+              : <>{(r.state === 'claimed' || r.state === 'reading') && <button className="btn quiet" disabled={!!busy} aria-label={`${t('wish.again')}: ${r.title}`} onClick={() => void act(r.id, { action: 'release' })}>{t('wish.again')}</button>}<button className="btn quiet danger" disabled={!!busy} aria-label={`${t('wish.remove')}: ${r.title}`} onClick={() => void act(r.id, { action: 'remove' })}>{t('wish.remove')}</button></>}
           </li>))}</ul></section>
       )}
       <section className="shelf inpage" aria-labelledby="open">

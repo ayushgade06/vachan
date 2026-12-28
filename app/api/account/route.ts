@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { auth, canSignIn } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
+import { address, network, notTooOften } from '@/lib/often'
 import { forgetPerson, hasAnything, merge } from '@/lib/people'
 import { route } from '@/lib/route'
 import { currentReader, ensureReader, forgetReader, setReader } from '@/lib/session'
@@ -17,6 +18,8 @@ const mail = (v: unknown) => {
 export const POST = route(async (req) => {
   off()
   const email = mail((await req.json().catch(() => null))?.email), reader = await ensureReader(), sql = db()
+  await notTooOften(network(req), 'codes', 10, 24)
+  await notTooOften(address(email), 'codes', 5, 24)
   // The shared sender allows few emails, so nobody may use them all up. The count lives with the other daily limits.
   const [ok] = await sql`insert into usage (reader_id, service, paise, state) select ${reader}, 'code', 0, 'settled'
     where (select count(*) from usage where service = 'code' and reader_id = ${reader} and created_at > now() - interval '1 day') < 5

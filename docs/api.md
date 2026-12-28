@@ -28,14 +28,14 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `/api/notes/:id` | owner | Hear or delete a note |
 | `POST /api/clubs` | anyone, up to ten a day | Start a club: `{name, myName, book}` for a sample book, or `{name, myName, title, language, pages}`. With `classroom` it is a class, and its invitation is a code of ten signs |
 | `GET /api/clubs/:publicId` | anyone with the link | The club's shelf. Members also get names, the invitation and what they may do |
-| `POST /api/clubs/:publicId` | see action | `join` with the invitation. Members: `claim`, `release`, `leave`. `vote` for the next page. Host: `remove`, `rename`, `end`, `list`, `contest` to join or leave the fortnight, `meet` with a day and hour in India, or without one to cancel. A class refuses `vote`, `list`, `contest` and `meet` |
+| `POST /api/clubs/:publicId` | see action | `join` with the invitation. Members: `claim`, `release`, `leave`. `vote` for the next page. The host can `release` any page, also a finished one. Host: `remove`, `rename`, `end`, `list`, `contest` to join or leave the fortnight, `meet` with a day and hour in India, or without one to cancel. A class refuses `vote`, `list`, `contest` and `meet` |
 | `GET`, `POST /api/club-pages/:id` | members | The talk about a page. Until you have read or heard the page the answer is `{open: false}`. Actions: `start`, `heard`, `say`, `retell`, `remove` |
 | `GET`, `POST /api/requests` | anyone, five a day | Open requests; ask for a page: `{title, author, language, detail}`. A finished request is listed only for the person who asked and the person who read |
 | `POST /api/requests/hear` | anyone | A request said aloud, up to 20 seconds, as form fields to check. Saves nothing. Refused once a third of a day's limit is used |
-| `POST /api/requests/:id` | see action | `claim` (with a club, if you like), `release`; `remove` for the person who asked |
+| `POST /api/requests/:id` | see action | `claim` (with a club, if you like; three at a time), `release`; `remove` and `release` for the person who asked |
 | `POST /api/listen/:publicId/heard` | anyone | Counts a listen, once per visitor per day |
 | `POST /api/listen/:publicId/ears` | anyone but the reader | `{sentence}` marks a sentence as wrong, `{}` says all of it is right |
-| `POST /api/reports` | anyone who can see the thing | `{kind, target}`. Two people reporting the same thing hides it |
+| `POST /api/reports` | anyone who can see the thing | `{kind, target}`. Two signed-in people reporting the same thing hides it; in a club, any two members |
 | `POST`, `PUT`, `DELETE /api/account` | anyone | Send a code; sign in with it, `{email, code}`, then `{keep}` if this browser has pages of its own; sign out, or `?forever` to delete everything |
 | `POST /api/mcp` | anyone | The connector for Sarvam Cowork: MCP over HTTP with `find_page`, `check_reading`, `open_page`, `club_status` and `pages_wanted`. It only reads, and costs no credits. See [cowork/README.md](../cowork/README.md) |
 | `POST`, `DELETE /api/reminders` | the reader | Turn the evening reminder on or off for this browser: its push `endpoint` and `keys`. Only the push services of browsers are accepted |

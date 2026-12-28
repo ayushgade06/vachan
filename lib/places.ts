@@ -1,4 +1,5 @@
 // Where a page is going: a place in a club's book, or a request someone made. Both are claimed first.
+import { MOST_PAGES } from './clubs.ts'
 import { db } from './db.ts'
 import { ApiError } from './errors.ts'
 import type { Lang } from './languages.ts'
@@ -23,6 +24,6 @@ export async function take(place: Place, pageId: string, reader: string) {
   const [got] = await sql.query(`update ${place.table} set page_id = $1 where id = $2 and claimed_by = $3 and page_id is null returning club_id`, [pageId, place.id, reader])
   // A request taken for a club also becomes the next page of the club's book.
   if (got?.club_id && place.table === 'requests') await sql`insert into club_pages (club_id, position, title, claimed_by, claimed_at, page_id)
-    select c.id, (select coalesce(max(position), -1) + 1 from club_pages where club_id = c.id), ${place.title}, ${reader}, now(), ${pageId} from clubs c where c.id = ${got.club_id} and c.ended_at is null
+    select c.id, (select coalesce(max(position), -1) + 1 from club_pages where club_id = c.id), ${place.title}, ${reader}, now(), ${pageId} from clubs c where c.id = ${got.club_id} and c.ended_at is null and (select count(*) from club_pages where club_id = c.id) < ${MOST_PAGES}
       and exists (select 1 from members where club_id = c.id and reader_id = ${reader} and removed_at is null) on conflict do nothing`
 }
