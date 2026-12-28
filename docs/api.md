@@ -21,6 +21,7 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `GET /api/listen/:publicId/audio` | anyone with the link | The recording, with byte ranges. `?part=` gives the title, notice, picture or recap |
 | `GET /api/listen/:publicId/epub` | anyone with the link | The EPUB 3 file |
 | `POST /api/listen/:publicId/notes` | anyone with the link | Leave a spoken note |
+| `POST /api/listen/:publicId/translate` | anyone with the link | `{language}` gives the page as text in that language. Counts against the listener's limit, and 3,000 characters at most |
 | `POST /api/listen/:publicId/talk` | anyone with the link | Opens one call with the page helper: a signed address at Sarvam and the page text. Two minutes at most; refused once a third of a day's limit is used |
 | `/api/notes/:id` | owner | Hear or delete a note |
 | `POST /api/mcp` | anyone | The connector for Sarvam Cowork: MCP over HTTP with `find_page`, `check_reading` and `open_page`. It only reads, and costs no credits. See [cowork/README.md](../cowork/README.md) |

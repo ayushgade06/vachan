@@ -33,7 +33,9 @@ The result is a listener page built for ears and keyboard, and an EPUB 3 book wi
 - Listener page with spoken notices, sentence steps, speed and voice notes back
 - EPUB 3 with synchronised audio, passing EPUBCheck
 - A connector for Sarvam Cowork, so an agent can find a page, check a reading and ask about a page later
-- A count of days read in a row
+- A count of days read in a row, and the next days for your calendar
+- The page as text in another language, for a listener who does not know the book's own
+- A picture of one line to share
 - Twelve uses of Sarvam, each with a job (table in the README)
 
 ## Demo, 90 seconds

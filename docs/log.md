@@ -97,3 +97,12 @@ Pages photographed before today keep the old boxes. Sample pages have no photo, 
 | Days read in a row, on the shelf | Counted from recordings already stored, so the database did not change |
 | `/?in=mr-IN` opens the first screen in that language | The agent's link should open the book it talked about |
 | The README says where to look for each judging question | It was all there, but spread out |
+| The example has a "Skip to tomorrow" step | Asking again on later days is half of the idea, and nobody could see it without waiting a day. Both retellings are spoken by a computer voice and judged by the same code as in the app |
+| "Put the days in my calendar" after a retelling (`lib/calendar.ts`) | A plain calendar file with three evenings. No sign-in, and nothing is stored |
+| A listener can read the page in another language | Mayura's casual style, which we use for voice notes, put English words into a Marathi page: "काय pleasant morning आहे". Books use its formal style, which did not |
+| A picture of one line to share, after publishing | Drawn in the browser and uploaded nowhere |
+| The app can be installed on a phone | A manifest and icons. It still needs a connection |
+
+These were seen in other projects and written again for a reading app. Quizzes and reading clubs were left out: the retelling already asks about the page, and a club would need accounts.
+
+**The connector in Cowork.** Added on 28 December to the author's own Cowork. The form said "Couldn't save the MCP server", but it was saved and active within minutes. In a chat, the agent first said Vachan was not connected; after "Use" was pressed it called two tools and named the Marathi page of the day correctly. Scheduled tasks have not been tried.

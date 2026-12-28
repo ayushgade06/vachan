@@ -122,3 +122,14 @@ export function uncheckable(word: string, lang: Lang): boolean {
   const n = norm(word, lang)
   return /\p{Nd}/u.test(n) || /^[a-z]+$/.test(n)
 }
+
+/** Joins sentences into portions of at most `max` characters, without cutting a sentence unless it is longer than that. */
+export function portions(sentences: string[], max: number): string[] {
+  const out: string[] = []
+  for (const s of sentences.flatMap((x) => (x.length <= max ? [x] : x.match(new RegExp(`.{1,${max}}(?=\\s|$)|.{1,${max}}`, 'gsu')) ?? []))) {
+    const longer = `${out.at(-1)} ${s}`
+    if (out.length && longer.length <= max) out[out.length - 1] = longer
+    else out.push(s)
+  }
+  return out
+}

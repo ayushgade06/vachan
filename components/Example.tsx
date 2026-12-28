@@ -13,7 +13,7 @@ const at = (m: Pick<Mark, 'sentence' | 'word'>) => `${m.sentence}:${m.word}`
 /** One saved reading, replayed: the words fill, three marks are settled, and the page is told back. Nothing is sent anywhere. */
 export function Example({ data, sampleBook }: { data: Data; sampleBook: string }) {
   const t = useT()
-  const [step, setStep] = useState<'start' | 'reading' | 'marks' | 'recall'>('start')
+  const [step, setStep] = useState<'start' | 'reading' | 'marks' | 'recall' | 'tomorrow'>('start')
   const [now, setNow] = useState(0) // seconds into the recording
   const [settled, setSettled] = useState<string[]>([])
   const [playing, setPlaying] = useState('')
@@ -64,27 +64,28 @@ export function Example({ data, sampleBook }: { data: Data; sampleBook: string }
     const i = flat.findIndex((w) => w.id === at(m))
     play('reading', undefined, Math.max(0, start(Math.max(0, i - 2)) - 0.1), (flat[i + 1]?.e ?? flat[i].e ?? 0) + 0.15)
   }
+  const told = step === 'recall' ? data.recap : step === 'tomorrow' ? data.tomorrow : null, sound = step === 'tomorrow' ? 'tomorrow' : 'recap'
   const wrongPage = (m: Mark) => m.verdict === 'page_error' || m.verdict === 'unsure'
 
   return (
     <main className="desk example" id="main">
       <div>
         <h1 className="big">{t('example.title')}</h1>
-        <p className="hint" style={{ margin: '8px 0 24px' }}>{step === 'recall' ? t('example.told') : `${t('example.lead')} ${t('example.saved')}`}</p>
-        {step === 'recall' ? (
+        <p className="hint" style={{ margin: '8px 0 24px' }}>{step === 'recall' ? t('example.told') : step === 'tomorrow' ? t('example.nextDay') : `${t('example.lead')} ${t('example.saved')}`}</p>
+        {told ? (
           <div className="stack" style={{ gap: 24 }}>
             <section className="stack" style={{ gap: 8 }}>
               <h2>{t('example.said')}</h2>
-              <p className="book" lang="hi" style={{ color: 'var(--ink)', fontSize: '1.4rem' }}>{data.recap.text}</p>
-              <span><button className="btn" onClick={() => (playing ? stop() : play('recap'))}>{playing ? <Pause aria-hidden /> : <Play aria-hidden />}{t('desk.play')}</button></span>
+              <p className="book" lang="hi" style={{ color: 'var(--ink)', fontSize: '1.4rem' }}>{told.text}</p>
+              <span><button className="btn" onClick={() => (playing ? stop() : play(sound))}>{playing ? <Pause aria-hidden /> : <Play aria-hidden />}{t('desk.play')}</button></span>
             </section>
-            {([true, false] as const).map((covered) => (
+            {([true, false] as const).filter((c) => told.points.some((p) => p.covered === c)).map((covered) => (
               <section key={String(covered)} className="stack" style={{ gap: 8 }}>
                 <h2>{t(covered ? 'example.covered' : 'recall.missed')}</h2>
-                <ul className="points" lang="hi">{data.recap.points.filter((p) => p.covered === covered).map((p) => <li key={p.point} className={covered ? '' : 'missed'}>{covered ? <Check aria-hidden /> : <Circle aria-hidden />}<span>{p.point}{!covered && <q>{p.quote}</q>}</span></li>)}</ul>
+                <ul className="points" lang="hi">{told.points.filter((p) => p.covered === covered).map((p) => <li key={p.point} className={covered ? '' : 'missed'}>{covered ? <Check aria-hidden /> : <Circle aria-hidden />}<span>{p.point}{!covered && <q>{p.quote}</q>}</span></li>)}</ul>
               </section>
             ))}
-            <p>{t('example.end')} {t('recall.later')}</p>
+            <p>{step === 'recall' ? t('recall.later') : t('example.end')}</p>
           </div>
         ) : (
           <>
@@ -125,7 +126,8 @@ export function Example({ data, sampleBook }: { data: Data; sampleBook: string }
         <div className="row">
           {step === 'start' && <button className="btn solid" onClick={begin}><Play aria-hidden />{t('example.play')}</button>}
           {step === 'marks' && !mark && <button className="btn solid" onClick={() => { setStep('recall'); scrollTo({ top: 0 }); play('recap') }}>{t('example.tell')}</button>}
-          {step === 'recall' && <>
+          {step === 'recall' && <button className="btn solid" onClick={() => { setStep('tomorrow'); scrollTo({ top: 0 }); play('tomorrow') }}>{t('example.tomorrow')}</button>}
+          {step === 'tomorrow' && <>
             <button className="btn quiet" onClick={begin}>{t('example.again')}</button>
             <Link className="btn" href={`/listen/${sampleBook}`} style={{ minHeight: 60 }}><Headphones aria-hidden />{t('home.hear')}</Link>
             <Link className="btn solid" href="/"><BookOpen aria-hidden />{t('example.yours')}</Link>

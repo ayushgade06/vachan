@@ -48,7 +48,7 @@ If the photo has a picture, a computer describes it for the listener. An agent a
 
 **The reader's own voice, with consent.** Before a voice is copied, the reader says a sentence of permission and three random words, checked on the server. The repaired sentence is transcribed again and used only if it says exactly what the page says.
 
-**A listener at the end.** The listener page is built for ears first: spoken title and notices, sentence-by-sentence movement, speed, keyboard shortcuts that can be turned off, and voice notes back to the reader, translated if needed.
+**A listener at the end.** The listener page is built for ears first: spoken title and notices, sentence-by-sentence movement, speed, keyboard shortcuts that can be turned off, and voice notes back to the reader, translated if needed. A listener who does not know the book's language can read the page in ten others.
 
 ## Which Sarvam product does what
 
@@ -65,7 +65,7 @@ If the photo has a picture, a computer describes it for the listener. An agent a
 | Managed Agents | Finds hard words, looks them up on Wikipedia and Wiktionary, and explains them | [lib/word-agent.ts](lib/word-agent.ts), [scripts/agent.ts](scripts/agent.ts) |
 | Voice Agents | Lets a listener ask about the page out loud. It answers from that page only | [components/call.ts](components/call.ts), [talk/route.ts](app/api/listen/%5BpublicId%5D/talk/route.ts) |
 | Cowork | An agent there can find you a page, check a reading and ask you about a page on later days, through [Vachan's connector](cowork/README.md) | [app/api/mcp/route.ts](app/api/mcp/route.ts), [lib/connector.ts](lib/connector.ts) |
-| Mayura | Translates a listener's note for the reader | [app/api/listen/[publicId]/notes/route.ts](app/api/listen/%5BpublicId%5D/notes/route.ts) |
+| Mayura | Translates a listener's note for the reader, and a page for a listener who does not know its language | [app/api/listen/[publicId]/notes/route.ts](app/api/listen/%5BpublicId%5D/notes/route.ts), [translate/route.ts](app/api/listen/%5BpublicId%5D/translate/route.ts) |
 
 Calls to Sarvam go through [lib/sarvam.ts](lib/sarvam.ts), on the server only. Cowork works the other way round: it calls Vachan.
 
@@ -122,7 +122,8 @@ There are no accounts. A signed cookie marks which pages are yours. Recordings a
 - Picture descriptions and word notes can be wrong. In a trial, an Odia lamp was explained as a stool. That is why the reader sees them first.
 - The page helper can be wrong too. Real calls were tried in Hindi only, with a computer voice.
 - One person besides the author has read a full page in the app: a college friend, in Marathi, on 27 December. They got 14 marks on six sentences, too many, and stopped at the first one without settling it. [What changed after that](docs/log.md#27-december-2026). No blind listener or screen reader user has tried it yet. All other tests used recordings and computer voices.
-- The first screen shows when a page is due again. The app sends you nothing. A scheduled task in [Cowork](cowork/README.md) can remind you, but you have to set it up.
+- The first screen shows when a page is due again. The app sends you nothing. You can put the days in your own calendar, or set up a scheduled task in [Cowork](cowork/README.md).
+- A page translated for a listener is a computer's translation, shown as text only. It can be wrong, and pages over 3,000 characters are refused.
 - Each visitor can use about ₹15 of processing a day, and the whole site ₹150. The finished sample always plays.
 - One page at a time, about 6,000 characters. Photos up to 4 MB.
 - You must have the right to share a page. The app asks, but cannot check.

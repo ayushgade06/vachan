@@ -16,10 +16,15 @@ The tools only read. No model runs in them, they cost no credits and they store 
 
 1. Open [Cowork](https://indus.sarvam.ai/indus), then **Connectors**, and add a custom MCP server.
 2. Name it **Vachan**, paste `https://vachan-gamma.vercel.app/api/mcp` and choose no sign-in.
-3. Sarvam reviews every new connector. Its tools may stay blocked until that is done.
-4. To make an agent, use [SKILL.md](SKILL.md) as its skill.
+3. Sarvam reviews every new connector. Ours was active within minutes. If the form says it could not save, look under **Manage Connectors** first: ours was there.
+4. In a chat, the agent may first offer Vachan as a suggestion. Press **Use**.
+5. To make an agent, use [SKILL.md](SKILL.md) as its skill.
 
 ## Try it
+
+A real chat from 28 December 2026:
+
+![Cowork used two of Vachan's tools and named the Marathi page of the day, by Lakshmibai Tilak](chat.png)
 
 - "Find me a page to read in Marathi today."
 - "Ask me about this page, one question at a time: https://vachan-gamma.vercel.app/listen/sample-idgah-hindi"

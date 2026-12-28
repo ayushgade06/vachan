@@ -29,7 +29,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <Mast ui={await uiLanguage()} />
       <Publish id={id} language={page.language} sentences={sentences.length} repaired={book?.repaired_count ?? takes.filter((t) => t.selected && t.source === 'repaired').length}
-        recap={!!told} publicId={book?.public_id ?? null} notes={notes as Note[]} voice={!!voice} nextSample={following} />
+        recap={!!told} publicId={book?.public_id ?? null} notes={notes as Note[]} voice={!!voice} nextSample={following}
+        lines={sentences.map((s) => s.text)} book={page.book_title} author={page.author} />
     </>
   )
 }

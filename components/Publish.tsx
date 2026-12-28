@@ -7,11 +7,12 @@ import { useEffect, useState } from 'react'
 import type { WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
 import { api, useSay, useSound, useT } from './client'
+import { Card } from './Card'
 import { PlayButton } from './Cards'
 
 export type Note = { id: string; text: string; translated: string | null; language: string }
 
-export function Publish(p: { id: string; language: Lang; sentences: number; repaired: number; recap: boolean; publicId: string | null; notes: Note[]; voice: boolean; nextSample: string | null }) {
+export function Publish(p: { id: string; language: Lang; sentences: number; repaired: number; recap: boolean; publicId: string | null; notes: Note[]; voice: boolean; nextSample: string | null; lines: string[]; book: string; author: string }) {
   const t = useT(), say = useSay(), router = useRouter(), sound = useSound()
   const [title, setTitle] = useState<string | null>(null)
   const [reader, setReader] = useState('')
@@ -124,6 +125,7 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
       {facts}
       {gone && <p className="hint">{t('publish.voiceDeleted')}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
+      <Card lines={p.lines} language={p.language} book={p.book} author={p.author} />
       <section className="stack" aria-labelledby="notes">
         <h2 id="notes">{t('publish.notes')}</h2>
         {notes.length === 0 && <p className="hint">{t('publish.noNotes')}</p>}

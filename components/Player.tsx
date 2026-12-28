@@ -7,6 +7,7 @@ import type { TimelineItem, WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
 import { useT } from './client'
 import { Ask } from './Ask'
+import { Translated } from './Translated'
 import { VoiceNote } from './VoiceNote'
 
 type Part = 'title' | 'repairs' | 'previously' | 'recap' | 'picture' | 'page'
@@ -175,6 +176,8 @@ export function Player(p: {
           {p.words.length > 0 && <><h3>{t('notes.words')}</h3><dl>{p.words.map((w) => <div key={w.word}><dt lang={lang}>{w.word}</dt><dd><span lang={lang}>{w.meaning}</span>{w.source && <> <a href={w.source} rel="noreferrer">{t('book.source')}: {new URL(w.source).hostname}</a></>}</dd></div>)}</dl></>}
         </section>
       )}
+
+      <Translated id={p.id} language={p.language} ui={p.ui} />
 
       {p.talk && <Ask id={p.id} onOpen={() => { audio.current!.pause(); helper.current!.pause() }} />}
 

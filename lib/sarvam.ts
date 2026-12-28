@@ -140,9 +140,10 @@ export async function dictate(wav: Uint8Array<ArrayBuffer>, secs: number, lang: 
   return (r as { text: string }).text
 }
 
-export async function translate(input: string, from: Lang | 'en-IN' | 'auto', to: Lang | 'en-IN', meter = free): Promise<string> {
+/** A listener's note is casual. A book is not: the casual style puts English words into it. */
+export async function translate(input: string, from: Lang | 'en-IN' | 'auto', to: Lang | 'en-IN', meter = free, style: 'modern-colloquial' | 'formal' = 'modern-colloquial'): Promise<string> {
   const r = await run(meter, 'mayura', Math.ceil(chars(input.length, 200)), () => api().text.translate({
-    input, source_language_code: from, target_language_code: to, model: 'mayura:v1', mode: 'modern-colloquial',
+    input, source_language_code: from, target_language_code: to, model: 'mayura:v1', mode: style,
   } as never))
   return (r as { translated_text: string }).translated_text
 }

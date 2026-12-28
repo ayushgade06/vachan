@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { db } from '../../lib/db.ts'
@@ -77,6 +78,14 @@ test('a page goes from print to a talking book, with every slip found and settle
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Someone can listen to it now.' })).toBeVisible({ timeout: 60_000 })
   await axe(page)
+  // The picture shows the chosen line, so another line gives another picture.
+  const picture = async () => { const d = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save the picture' }).click(); return readFileSync(await (await d).path()) }
+  const first = await picture()
+  await page.getByLabel('Line on the picture').selectOption('3')
+  await expect(page.getByRole('img', { name: lines[3] })).toBeVisible()
+  await page.waitForTimeout(500)
+  expect((await picture()).equals(first)).toBe(false)
+  await page.getByRole('img', { name: lines[3] }).screenshot({ path: 'test-results/card.png' })
   const reader = page.url()
   await page.getByRole('link', { name: 'Listen as they will' }).click()
   await expect(page.getByText('Sentence 1 of 8')).toBeVisible()
@@ -376,6 +385,10 @@ test('the example shows every step without a microphone, and calls nothing', asy
   await page.getByRole('button', { name: 'Next: say it back' }).click()
   await expect(page.locator('.points li')).toHaveCount(5)
   await axe(page)
+  await page.getByRole('button', { name: 'Skip to tomorrow' }).click()
+  await expect(page.locator('.points .missed')).toHaveCount(0)
+  await expect(page.locator('.points li')).toHaveCount(5)
+  await axe(page)
   await page.getByRole('link', { name: 'Read a page yourself' }).click()
   await expect(page.getByRole('button', { name: 'Read this aloud' })).toBeVisible()
   expect(calls).toEqual([])
@@ -399,6 +412,24 @@ test('Cowork can find a page through the connector, and its link opens in that l
   await expect(page.locator('.leaf')).toHaveAttribute('aria-label', found.book)
   await page.getByRole('link', { name: 'Plan your reading with Sarvam Cowork' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan your reading with Sarvam Cowork')
+})
+
+test('a listener reads the page in another language, and a refusal is said', async ({ page }) => {
+  // Sarvam's side is played here. A real call is made by hand, see docs/testing.md.
+  let fail = false
+  await page.route('**/translate', (r) => (fail ? r.fulfill({ status: 429, json: { error: { code: 'limit', message: 'x', retryable: false } } }) : r.fulfill({ json: { text: ['Today is Eid.'] } })))
+  await page.goto(SAMPLE)
+  const box = page.getByRole('region', { name: 'Read this page in another language' })
+  await expect(box.getByRole('option', { name: 'हिन्दी' })).toHaveCount(0) // the page's own language
+  await box.getByRole('button', { name: 'Translate' }).click()
+  await expect(box.getByText('Today is Eid.')).toBeVisible()
+  await expect(box.getByRole('status')).toHaveText('Translated by a computer. It can be wrong.')
+  await axe(page)
+  fail = true
+  await box.getByRole('button', { name: 'Translate' }).click()
+  await expect(box.getByRole('status')).toHaveClass('problem')
+  await expect(box.getByText('Today is Eid.')).toHaveCount(0)
+  for (const language of ['hi-IN', 'xx', null]) expect((await page.request.post('/api/listen/sample-idgah-hindi/translate', { data: { language } })).status()).toBe(400)
 })
 
 test('the example goes on when its sound cannot be played', async ({ page }) => {
@@ -429,6 +460,9 @@ test('a page comes back on a later day, with the book’s own line for what was 
   await again.click()
   await expect(page.locator('.points .missed q')).toHaveText('गाँव में कितनी हलचल है')
   await expect(page.getByText('comes back on your first screen tomorrow')).toBeVisible()
+  const file = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Put the days in my calendar' }).click()
+  expect(readFileSync(await (await file).path(), 'utf8').match(/BEGIN:VEVENT/g)).toHaveLength(3)
   await axe(page)
   await page.request.delete(`/api/pages/${id}`)
 })
