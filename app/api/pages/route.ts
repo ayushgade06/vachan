@@ -9,6 +9,7 @@ import { remove, save } from '@/lib/files'
 import { sniff } from '@/lib/intake'
 import { isLang, type Lang } from '@/lib/languages'
 import { meterFor } from '@/lib/limits'
+import { publication } from '@/lib/listen'
 import { route } from '@/lib/route'
 import { parsePage } from '@/lib/sarvam'
 import { ensureReader } from '@/lib/session'
@@ -36,13 +37,17 @@ export const POST = route(async (req) => {
   if (place?.pageId) return Response.json({ pageId: place.pageId, status: 'reading' })
   if (place?.sample) body.sampleId = place.sample
 
+  // "I read this page aloud. Now you." The friend gets the same text as a page of their own.
+  const turn = typeof body.turnOf === 'string' ? await publication(body.turnOf) : null
+  if (body.turnOf && !turn) throw new ApiError(404, 'not_found', 'This page is no longer shared.')
+
   const insertText = async (text: string, page: { sample: string | null; title: string; author: string; lang: Lang; source: string | null; rights: string; status: string }) => {
     const list = text.split(/\n+/).flatMap((para, p) => splitSentences(para).map((t) => ({ text: t, paragraph: p }))).map((s, position) => ({ ...s, position }))
     if (!list.length) throw new ApiError(400, 'text', 'There are no words to read in that text.')
     const [row] = await sql`
       with p as (
-        insert into pages (reader_id, previous_id, sample_id, book_title, author, language, source_url, rights_basis, status)
-        values (${reader}, ${previous}, ${page.sample}, ${page.title}, ${page.author}, ${page.lang}, ${page.source}, ${page.rights}, ${page.status}) returning id
+        insert into pages (reader_id, previous_id, sample_id, book_title, author, language, source_url, rights_basis, status, turn_of)
+        values (${reader}, ${previous}, ${page.sample}, ${page.title}, ${page.author}, ${page.lang}, ${page.source}, ${page.rights}, ${page.status}, ${turn?.id ?? null}) returning id
       ), s as (
         insert into sentences (page_id, position, paragraph, text, original_text)
         select p.id, x.position, x.paragraph, x.text, x.text from p, jsonb_to_recordset(${JSON.stringify(list)}::jsonb) as x(position int, paragraph int, text text)
@@ -51,6 +56,11 @@ export const POST = route(async (req) => {
     return Response.json({ pageId: row.id, status: page.status }, { status: 201 })
   }
 
+  if (turn) {
+    const [p] = await sql`select sample_id, rights_basis from pages where id = ${turn.page_id}`
+    const rows = await sql`select paragraph, string_agg(text, ' ' order by position) as text from sentences where page_id = ${turn.page_id} group by paragraph order by paragraph`
+    return insertText(rows.map((r) => r.text).join('\n'), { sample: p.sample_id, title: turn.book_title, author: turn.author, lang: turn.language, source: turn.source_url, rights: p.rights_basis, status: 'reading' })
+  }
   if (body.sampleId) {
     const s = samples.find((x) => x.id === body.sampleId)
     if (!s) throw new ApiError(404, 'not_found', 'That sample does not exist.')

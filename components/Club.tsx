@@ -96,6 +96,7 @@ export function Club({ initial, invite, name }: { initial: ClubView; invite: str
               {club.host && !m.me && !club.ended && <button className="btn quiet danger" disabled={!!busy} aria-label={`${t('club.remove')}: ${m.name}`} onClick={() => void act('remove', { action: 'remove', member: m.id })}><UserMinus aria-hidden />{t('club.remove')}</button>}</li>
           ))}</ul>
         </section>
+        {club.host && <label className="choice"><input type="checkbox" checked={club.listed} disabled={!!busy} onChange={(e) => void act('list', { action: 'list', listed: e.target.checked })} /><span>{t('club.list')}<br /><small className="hint">{t('club.listHint')}</small></span></label>}
         {club.host && !club.ended && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); void act('rename', { action: 'rename', ...Object.fromEntries(new FormData(e.currentTarget)) }) }}>
             <label className="field"><span>{t('club.name')}</span><input className="input" name="name" defaultValue={club.name} required minLength={2} maxLength={60} /></label>

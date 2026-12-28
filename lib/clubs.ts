@@ -56,7 +56,7 @@ export async function clubView(club: Club, reader: string | null) {
     }
   })
   return {
-    id: club.public_id, name: club.name, title: club.title, author: club.author, language: club.language, example: club.example, ended: !!club.ended_at, host: club.isHost, member: inside, removed: club.removed,
+    id: club.public_id, name: club.name, title: club.title, author: club.author, language: club.language, example: club.example, ended: !!club.ended_at, listed: club.listed, host: club.isHost, member: inside, removed: club.removed,
     invite: inside && !club.ended_at ? club.invite : null, count: people.length, pages,
     members: inside ? people.map((m) => ({ id: m.id as string, name: (m.name as string) || '', me: m.reader_id === reader, host: m.reader_id === club.host, week: m.week as boolean })) : [],
     finished: pages.filter((p) => p.state === 'finished').length, minutes: Math.round(pages.reduce((n, p) => n + p.seconds, 0) / 60),

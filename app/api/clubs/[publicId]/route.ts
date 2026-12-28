@@ -21,7 +21,7 @@ export const POST = route(async (req, { publicId }) => {
   const reader = await ensureReader(), club = await find(publicId, reader), sql = db()
   const body = (await req.json().catch(() => null)) ?? {}
   if (club.example) throw new ApiError(409, 'example', 'This is an example. Start a club of your own to take part.')
-  if (club.ended_at && body.action !== 'leave') throw new ApiError(409, 'ended', 'This club has ended. Its book still plays.')
+  if (club.ended_at && !['leave', 'list'].includes(body.action)) throw new ApiError(409, 'ended', 'This club has ended. Its book still plays.')
   const member = () => { if (!club.member) throw new ApiError(403, 'member', 'Only members can do this.') }
   const host = () => { if (!club.isHost) throw new ApiError(403, 'host', 'Only the host can do this.') }
 
@@ -75,6 +75,7 @@ export const POST = route(async (req, { publicId }) => {
       await sql`update clubs set name = ${name} where id = ${club.id}`
       break
     }
+    case 'list': host(); await sql`update clubs set listed = ${body.listed === true} where id = ${club.id}`; break
     case 'end': host(); await sql`update clubs set ended_at = now() where id = ${club.id}`; break
     default: throw new ApiError(400, 'action', 'Unknown action.')
   }

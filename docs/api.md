@@ -4,9 +4,9 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 
 | Route | Who | What |
 |---|---|---|
-| `POST /api/pages` | anyone | Start a page: `{sampleId}`, `{scanId}`, `{clubPage}` for a page you have claimed, `{text, …}`, or a form with a photo |
+| `POST /api/pages` | anyone | Start a page: `{sampleId}`, `{scanId}`, `{clubPage}` or `{request}` for one you have claimed, `{turnOf}` for a page a friend has read, `{text, …}`, or a form with a photo |
 | `GET /api/pages/:id` | owner | The page. While a scan is being read, asks Document AI how far it is |
-| `PATCH /api/pages/:id` | owner | `{action: "start"}` begins reading, `{action: "endHere"}` ends the page early |
+| `PATCH /api/pages/:id` | owner | `{action: "start"}` begins reading, `{action: "endHere"}` ends the page early, `reopen` opens a published page to fix a sentence, `settle` answers a listener's mark, `list` puts it in the library |
 | `DELETE /api/pages/:id` | owner | Deletes the page, its files and its public link |
 | `GET /api/pages/:id/photo` | owner | The scan |
 | `POST /api/pages/:id/segments` | owner | One stretch of reading (WAV, `clientId`, `sequence`, optional `sentenceId` for a re-read) |
@@ -28,6 +28,11 @@ All routes are for this app's own pages. Failures look like `{"error": {"code", 
 | `GET /api/clubs/:publicId` | anyone with the link | The club's shelf. Members also get names, the invitation and what they may do |
 | `POST /api/clubs/:publicId` | see action | `join` with the invitation. Members: `claim`, `release`, `leave`. Host: `remove`, `rename`, `end` |
 | `GET`, `POST /api/club-pages/:id` | members | The talk about a page. Until you have read or heard the page the answer is `{open: false}`. Actions: `start`, `heard`, `say`, `retell`, `remove` |
+| `GET`, `POST /api/requests` | anyone, five a day | Open requests; ask for a page: `{title, author, language, detail}`. A finished request is listed only for the person who asked and the person who read |
+| `POST /api/requests/hear` | anyone | A request said aloud, up to 20 seconds, as form fields to check. Saves nothing. Refused once a third of a day's limit is used |
+| `POST /api/requests/:id` | see action | `claim` (with a club, if you like), `release`; `remove` for the person who asked |
+| `POST /api/listen/:publicId/heard` | anyone | Counts a listen, once per visitor per day |
+| `POST /api/listen/:publicId/ears` | anyone but the reader | `{sentence}` marks a sentence as wrong, `{}` says all of it is right |
 | `POST /api/reports` | anyone who can see the thing | `{kind, target}`. Two people reporting the same thing hides it |
 | `POST`, `PUT`, `DELETE /api/account` | anyone | Send a code; sign in with it, `{email, code}`, then `{keep}` if this browser has pages of its own; sign out, or `?forever` to delete everything |
 | `POST /api/mcp` | anyone | The connector for Sarvam Cowork: MCP over HTTP with `find_page`, `check_reading` and `open_page`. It only reads, and costs no credits. See [cowork/README.md](../cowork/README.md) |

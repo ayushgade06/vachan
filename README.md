@@ -46,6 +46,14 @@ Two to fifteen people take a page each, read it aloud, and the club gets one tal
 
 Every page has a place to talk about it. It opens only after you have read or heard that page, and the server checks this, so nobody spoils the story. You see how the others retold a page after you have told it yourself. A club shows pages finished and minutes read. It never shows one member's mistakes, accuracy or speed to another.
 
+## Someone is waiting
+
+- **[Books that need a reader](https://vachan-gamma.vercel.app/requests).** A listener asks for a page by typing, or says it and checks what was understood. A reader takes it, alone or for a club. When it is published, the listener gets the link and can send a spoken thank-you.
+- **[Library](https://vachan-gamma.vercel.app/library).** Only pages whose readers ticked "Anyone may find this page". A club's book appears when the host and every reader agree. Computer voices are labelled.
+- **Your turn.** After publishing you can send a friend a link to the same text. You both see only that you have both read it.
+- **A second pair of ears.** Anyone with the link can mark a sentence that sounds wrong, or say that all of it is right. The reader hears that sentence and reads it again, while the old link goes on working.
+- **What you gave.** Your shelf counts pages, minutes and times heard. A listen is counted once per visitor per day, and what a visitor heard is written only in their own cookie.
+
 The Hindi sample goes on for five pages of Premchand's *Idgah*, so there is a next page to want.
 
 If the photo has a picture, a computer describes it for the listener. An agent also explains up to five hard words on the page. You can correct or remove both before you publish, and both are marked as written by AI. The listener can ask about the page out loud, and an AI voice answers from that page only.

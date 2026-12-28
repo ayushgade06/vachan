@@ -1,6 +1,6 @@
 'use client'
 import { tag } from '@/lib/languages'
-import { AudioLines, Check, Copy, Download, Headphones, History, Share2, X } from 'lucide-react'
+import { AudioLines, Check, Copy, Download, Headphones, History, MessageCircle, Share2, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -12,10 +12,11 @@ import { PlayButton } from './Cards'
 
 export type Note = { id: string; text: string; translated: string | null; language: string }
 
-export function Publish(p: { id: string; language: Lang; sentences: number; repaired: number; recap: boolean; publicId: string | null; notes: Note[]; voice: boolean; nextSample: string | null; lines: string[]; book: string; author: string }) {
+export function Publish(p: { id: string; language: Lang; sentences: number; repaired: number; recap: boolean; publicId: string | null; notes: Note[]; voice: boolean; nextSample: string | null; lines: string[]; book: string; author: string; listed: boolean; name: string; marks: { sentence: number; id: string; text: string }[]; turns: string[]; asked: string | null }) {
   const t = useT(), say = useSay(), router = useRouter(), sound = useSound()
   const [title, setTitle] = useState<string | null>(null)
-  const [reader, setReader] = useState('')
+  const [reader, setReader] = useState(p.name)
+  const [listed, setListed] = useState(p.listed), [marks, setMarks] = useState(p.marks), [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const [done, setDone] = useState(p.publicId)
@@ -54,11 +55,18 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
   async function publish() {
     setBusy(true); setProblem('')
     try {
-      const r = await api<{ publicId: string; voiceDeleted: boolean }>(`/api/pages/${p.id}/publish`, { json: { title, readerName: reader, picture, words } })
+      const r = await api<{ publicId: string; voiceDeleted: boolean }>(`/api/pages/${p.id}/publish`, { json: { title, readerName: reader, picture, words, listed } })
       setDone(r.publicId); setGone(r.voiceDeleted); if (r.voiceDeleted) setVoice(false)
       scrollTo({ top: 0 })
     } catch (e) { setProblem(say(e)) } finally { setBusy(false) }
   }
+  const patch = (json: object) => api(`/api/pages/${p.id}`, { method: 'PATCH', json })
+  const list = (on: boolean) => { setListed(on); if (done) void patch({ action: 'list', listed: on }).catch((e) => { setListed(!on); setProblem(say(e)) }) }
+  const library = <label className="choice"><input type="checkbox" checked={listed} onChange={(e) => list(e.target.checked)} /><span>{t('publish.list')}<br /><small className="hint">{t('publish.listHint')}</small></span></label>
+  async function again(sentence: string) {
+    try { await patch({ action: 'reopen' }); router.push(`/read/${p.id}#${sentence}`) } catch (e) { setProblem(say(e)) }
+  }
+  const turn = `${origin}/turn/${done}`
   async function forget() {
     try { await api('/api/voice', { method: 'DELETE' }); setVoice(false); setGone(true) } catch (e) { setProblem(say(e)) }
   }
@@ -92,6 +100,7 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
           <input className="input" required maxLength={100} value={title ?? ''} disabled={title === null} onChange={(e) => setTitle(e.target.value)} lang={lang} style={{ font: '400 1.35rem/1.7 var(--book)' }} />
         </label>
         <label className="field"><span>{t('publish.reader')}</span><input className="input" maxLength={60} value={reader} autoComplete="name" onChange={(e) => setReader(e.target.value)} /><small>{t('publish.readerHint')}</small></label>
+        {library}
         {(picture !== null || words.length > 0) && (
           <fieldset className="stack ainotes">
             <legend>{t('notes.title')}</legend>
@@ -125,6 +134,31 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
       {facts}
       {gone && <p className="hint">{t('publish.voiceDeleted')}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
+      {p.asked !== null && <p>{p.asked ? t('publish.askedBy', { name: p.asked }) : t('publish.asked')}</p>}
+      {marks.length > 0 && (
+        <section className="stack" aria-labelledby="marks">
+          <h2 id="marks">{t('ears.found')}</h2>
+          <p className="hint">{t('ears.foundHint')}</p>
+          {marks.map((m) => (
+            <article key={m.sentence} className="stack" style={{ gap: 8, borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+              <p className="book" lang={lang} style={{ color: 'var(--ink)', fontSize: '1.3rem' }}>{m.text}</p>
+              <span className="foot" style={{ justifyContent: 'flex-start' }}><PlayButton sound={sound} src={`/api/pages/${p.id}/sentences/${m.id}/audio`}>{t('desk.play')}</PlayButton>
+                <button className="btn" onClick={() => void again(m.id)}>{t('mark.again')}</button>
+                <button className="btn quiet" onClick={() => void patch({ action: 'settle', sentence: m.sentence }).then(() => setMarks((all) => all.filter((x) => x !== m)), (e) => setProblem(say(e)))}>{t('ears.fine')}</button></span>
+            </article>
+          ))}
+        </section>
+      )}
+      <section className="stack" aria-labelledby="turn">
+        <h2 id="turn">{t('turn.share')}</h2>
+        <p className="hint">{t('turn.shareHint')}</p>
+        {p.turns.length > 0 && <ul className="facts">{p.turns.map((n, i) => <li key={i}><Check aria-hidden />{n ? t('turn.both', { name: n }) : t('turn.bothFriend')}</li>)}</ul>}
+        <div className="foot" style={{ justifyContent: 'flex-start' }}>
+          <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(`${t('turn.text')} ${turn}`)}`} target="_blank" rel="noreferrer"><MessageCircle aria-hidden />{t('club.whatsapp')}</a>
+          <button className="btn" onClick={() => void navigator.clipboard.writeText(turn).then(() => { setSent(true); setTimeout(() => setSent(false), 2500) })}>{sent ? <Check aria-hidden /> : <Copy aria-hidden />}<span role="status">{t(sent ? 'publish.copied' : 'turn.copy')}</span></button>
+        </div>
+      </section>
+      {library}
       <Card lines={p.lines} language={p.language} book={p.book} author={p.author} />
       <section className="stack" aria-labelledby="notes">
         <h2 id="notes">{t('publish.notes')}</h2>
@@ -137,6 +171,7 @@ export function Publish(p: { id: string; language: Lang; sentences: number; repa
           </article>
         ))}
       </section>
+      <p><Link href="/requests">{t('publish.wanted')}</Link></p>
       <div className="dock"><button className={`btn solid${busy ? ' busy' : ''}`} disabled={busy} onClick={() => void next()}>{t('home.next')}</button></div>
     </main>
   )

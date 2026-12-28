@@ -22,7 +22,7 @@ export const POST = route(async (req, { id }) => {
   const body = await req.json().catch(() => ({}))
   const title = line(body.title, 100)
   if (!title) throw new ApiError(400, 'title', 'Give the page a title.')
-  const result = await publishPage(full, { title, reader: line(body.readerName, 60), synthetic: false,
+  const result = await publishPage(full, { title, reader: line(body.readerName, 60), synthetic: false, listed: body.listed === true,
     // Only what the reader saw and sent back is published.
     picture: full.page.picture ? line(body.picture, 400) : '', words: keptNotes(body.words, full.page.words ?? [], full.sentences.map((s) => s.text).join(' ')),
     publicId: publicId() }, meterFor(full.reader))

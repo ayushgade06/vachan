@@ -117,3 +117,13 @@ These were seen in other projects and written again for a reading app. Quizzes a
 | No whole-book EPUB for clubs | `lib/epub.ts` writes one page. Each page still has its own file |
 | Pages in a club do not open with the last reader's recap | The next reader may finish first, and a finished page is not made again |
 | The example club is read by five computer voices and says so | An empty club shows nothing, and invented members would be a lie |
+
+**Someone is waiting, later that afternoon.**
+
+| Change | Why |
+|---|---|
+| Listeners can ask for a page (`/requests`) | The app says someone is waiting for your page. Now that can be true |
+| A library that is empty unless readers fill it (`/library`) | A private link reaches one person. Off by default, because the reader's voice is in it |
+| Two reports hide a request, a library entry or a comment, but never break a link | One angry visitor should not be able to remove a page, and two should not be able to silence it |
+| "Your turn" shows no score | Comparing two readers' mistakes would stop the slower one |
+| A listener's mark opens the page again for one sentence | A mark nobody can act on is only a complaint |

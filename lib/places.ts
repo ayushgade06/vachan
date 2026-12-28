@@ -18,5 +18,11 @@ export async function placeFor(body: Record<string, unknown>, reader: string): P
   return { table: body.clubPage ? 'club_pages' : 'requests', id, pageId: p.page_id, sample: p.sample_id, title: p.title, author: p.author, language: p.language }
 }
 /** Ties the new page to its place, unless the claim was lost in the meantime. The page then stays the reader's own. */
-export const take = (place: Place, pageId: string, reader: string) =>
-  db().query(`update ${place.table} set page_id = $1 where id = $2 and claimed_by = $3 and page_id is null`, [pageId, place.id, reader])
+export async function take(place: Place, pageId: string, reader: string) {
+  const sql = db()
+  const [got] = await sql.query(`update ${place.table} set page_id = $1 where id = $2 and claimed_by = $3 and page_id is null returning club_id`, [pageId, place.id, reader])
+  // A request taken for a club also becomes the next page of the club's book.
+  if (got?.club_id && place.table === 'requests') await sql`insert into club_pages (club_id, position, title, claimed_by, claimed_at, page_id)
+    select c.id, (select coalesce(max(position), -1) + 1 from club_pages where club_id = c.id), ${place.title}, ${reader}, now(), ${pageId} from clubs c where c.id = ${got.club_id} and c.ended_at is null
+      and exists (select 1 from members where club_id = c.id and reader_id = ${reader} and removed_at is null) on conflict do nothing`
+}

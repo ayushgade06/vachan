@@ -48,8 +48,8 @@ export function AddPage({ language, previousId, to, onClose }: { language: Lang;
         <label className="field"><span>{t('add.language')}</span>
           <select name="language" defaultValue={language}>{Object.entries(LANGUAGES).map(([c, l]) => <option key={c} value={c}>{l.name}</option>)}</select>
         </label>
-        <label className="field"><span>{t('add.book')}</span><input className="input" name="title" maxLength={160} /></label>
-        <label className="field"><span>{t('add.author')}</span><input className="input" name="author" maxLength={80} /></label>
+        <label className="field"><span>{t('add.book')}</span><input className="input" name="title" maxLength={160} defaultValue={to?.title} /></label>
+        <label className="field"><span>{t('add.author')}</span><input className="input" name="author" maxLength={80} defaultValue={to?.author} /></label>
         <fieldset>
           <legend>{t('add.rights')}</legend>
           {RIGHTS.map((r) => <label className="choice" key={r}><input type="radio" name="rightsBasis" value={r} required /><span>{t(`add.rights.${r}` as Key)}</span></label>)}

@@ -24,6 +24,6 @@ export const narrow = async (page: Page) => {
 export async function publishFree(pageId: string, reader: string, listed = false) {
   const id = crypto.randomUUID().replaceAll('-', '').slice(0, 22)
   await db()`with p as (update pages set status = 'published' where id = ${pageId} returning id)
-    insert into publications (page_id, public_id, title, reader_name, audio_key, epub_key, seconds, repaired_count, timeline, spoken, listed) select id, ${id}, 'Test page', ${reader}, 'test/none.mp3', 'test/none.epub', 60, 0, '[]', '{}', ${listed} from p`
+    insert into publications (page_id, public_id, title, reader_name, audio_key, epub_key, seconds, repaired_count, timeline, spoken, listed) select id, ${id}, 'Test page', ${reader}, 'test/none.mp3', 'test/none.epub', 60, 0, (select jsonb_agg(jsonb_build_object('id', id, 'text', text, 'start', position * 5, 'end', position * 5 + 4, 'repaired', false, 'paragraph', 0) order by position) from sentences where page_id = ${pageId}), '{}', ${listed} from p`
   return id
 }

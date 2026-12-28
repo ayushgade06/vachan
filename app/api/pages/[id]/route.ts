@@ -47,6 +47,14 @@ export const PATCH = route(async (req, { id }) => {
     const last = sentences.findLast((s) => s.reading.some((w) => w && w.st !== 'skipped'))
     if (!last) throw new ApiError(409, 'state', 'Read at least one sentence first.')
     await sql`delete from sentences where page_id = ${id} and position > ${last.position}`
+  } else if (body.action === 'reopen') {
+    // A listener heard something wrong. The link goes on playing the old recording until the page is published again.
+    if (page.status !== 'published') throw new ApiError(409, 'state', 'This page is already open for reading.')
+    await sql`update pages set status = 'reading' where id = ${id}`
+  } else if (body.action === 'list') {
+    await sql`update publications set listed = ${body.listed === true} where page_id = ${id}`
+  } else if (body.action === 'settle') { // the reader has listened again and the sentence is right
+    await sql`update ears set settled_at = now() where sentence = ${Number(body.sentence)}::int and publication_id = (select id from publications where page_id = ${id})`
   } else throw new ApiError(400, 'action', 'Unknown action.')
   return Response.json(view({ ...(await fullPage(id))! }))
 })

@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { TimelineItem, WordNote } from '@/lib/db'
 import type { Lang } from '@/lib/languages'
-import { useT } from './client'
+import { api, useT } from './client'
+import { Ears } from './Ears'
 import { Ask } from './Ask'
 import { Translated } from './Translated'
 import { VoiceNote } from './VoiceNote'
@@ -17,7 +18,7 @@ export function Player(p: {
   id: string; ui: string; talk: boolean; title: string; book: string; author: string; reader: string; synthetic: boolean; language: Lang; seconds: number; repaired: number; timeline: TimelineItem[]
   spoken: { title: boolean; repairs: boolean; previously: boolean; picture: boolean }; picture: string | null; words: WordNote[]; previously: string | null; next: string | null; previous: string | null
   /** For a book of several pages: `auto` starts a new page by itself, and the callbacks mark the page's first and last moment. */
-  auto?: boolean; onStart?: () => void; onEnd?: () => void; above?: ReactNode; below?: ReactNode
+  checked: boolean; auto?: boolean; onStart?: () => void; onEnd?: () => void; above?: ReactNode; below?: ReactNode
 }) {
   const t = useT(), lang = tag(p.language)
   const audio = useRef<HTMLAudioElement>(null), helper = useRef<HTMLAudioElement>(null), box = useRef<HTMLElement>(null)
@@ -30,7 +31,8 @@ export function Player(p: {
   const [keys, setKeys] = useState(true)
   const [told, setTold] = useState('') // short, polite, and only for things the audio does not say
   const [problem, setProblem] = useState('')
-  const begun = useRef(false)
+  const begun = useRef(false), counted = useRef('')
+  const [over, setEnded] = useState(''), finished = over === p.id
   const at = Math.max(0, p.timeline.findLastIndex((s) => s.start <= time + 0.05))
   const now = p.timeline[at]
   const store = `vachan:${p.id}`
@@ -130,7 +132,7 @@ export function Player(p: {
   const ended = () => {
     const order = parts(), i = order.indexOf(part)
     if (part !== 'page') return cue(order[i + 1] ?? 'page', order[i + 1] === 'page' || !order[i + 1] ? time : 0, true)
-    setPlaying(false); setTold(t('listen.end'))
+    setPlaying(false); setTold(t('listen.end')); setEnded(p.id)
     try { localStorage.removeItem(store) } catch { /* as above */ }
     p.onEnd?.()
   }
@@ -148,6 +150,7 @@ export function Player(p: {
         <h1 lang={lang}>{p.title}</h1>
         <p className="by" lang={lang}>{[p.book, p.author].filter(Boolean).join(', ')}</p>
         {p.synthetic ? <p className="by">{t('listen.synthetic')}</p> : p.reader && <p className="by">{t('listen.readBy', { name: p.reader })}</p>}
+        {p.checked && <p className="by">{t('ears.checked')}</p>}
         {p.repaired > 0 && <p className="by">{t('listen.repaired', { n: p.repaired })}</p>}
       </div>
 
@@ -206,13 +209,14 @@ export function Player(p: {
           {p.next && <Link className="btn" href={`/listen/${p.next}`}>{t('listen.nextPage')}<ChevronRight aria-hidden /></Link>}
         </nav>
       )}
+      {!p.synthetic && <Ears id={p.id} sentence={at} text={now.text} lang={lang} heard={finished} />}
       {!p.synthetic && <VoiceNote id={p.id} language={p.language} onOpen={() => audio.current!.pause()} />}
       <div className="foot" style={{ justifyContent: 'flex-start' }}>
         <a className="btn" href={`/api/listen/${p.id}/epub`}><Download aria-hidden />{t('listen.download')}</a>
         <Link className="btn" href="/">{t('listen.readOne')}</Link>
       </div>
 
-      <audio ref={audio} preload="none" onPlay={() => { setPlaying(true); if (part === 'page') p.onStart?.() }} onPause={() => setPlaying(false)} onEnded={ended} onError={() => { if (begun.current) { setPlaying(false); setProblem(t('error.generic')) } }}
+      <audio ref={audio} preload="none" onPlay={() => { setPlaying(true); if (part !== 'page') return; p.onStart?.(); if (!p.synthetic && counted.current !== p.id) { counted.current = p.id; void api(`/api/listen/${p.id}/heard`, { method: 'POST' }).catch(() => {}) } }} onPause={() => setPlaying(false)} onEnded={ended} onError={() => { if (begun.current) { setPlaying(false); setProblem(t('error.generic')) } }}
         onTimeUpdate={(e) => { if (part !== 'page') return; const x = e.currentTarget.currentTime; setTime(x); try { localStorage.setItem(store, x.toFixed(1)) } catch { /* as above */ } }} />
       <audio ref={helper} preload="none" src={`/help/${p.ui}.mp3`} />
     </main>

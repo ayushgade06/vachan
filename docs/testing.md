@@ -4,7 +4,7 @@
 |---|---|---|
 | Logic, 84 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector, claims on a club's pages, when a talk opens, names |
 | Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. A guest is joined to an account once, without losing or doubling a row. Uses the database in `.env.test`, or `.env` |
-| Browser, 30 tests | `npm run test:e2e` | Below |
+| Browser, 33 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |
 | Ten languages | `node --env-file=.env scripts/walk.ts <site> hi1,mr1,… --repair --recap` | A page in each language from reading to talking book, voice repair included |
 | EPUB | [EPUBCheck](https://github.com/w3c/epubcheck) 5.3.0 | Two sample books, a Marathi one and one with notes: no errors or warnings |
@@ -36,7 +36,13 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 18. The example club goes from page 1 to page 2 by itself.
 19. Signing in on two browsers gives one shelf, a second browser's own page is kept when asked, signing out clears both cookies, and deleting the account removes the sign-in user.
 
-Tests 16 to 19 run only against a local server, on a separate branch of the database (`.env.test`). They publish pages without a voice, straight into that database, so they cost nothing; test 1 publishes the real way. The sign-in service keeps only a hash of a code, so the test finds the code by trying all million.
+20. A request (`waiting.spec.ts`) goes from asked to claimed to read to thanked across two browsers. A third can neither take it, remove it nor see the link.
+21. A page that is not ticked never appears in the library, and nobody else can tick it. Two different people reporting a page take it out; one person reporting twice does not.
+22. A friend reads the same page, a second listener marks a sentence, the reader settles one mark and opens the page again for another, and a listen is counted once per visitor and never for the reader.
+
+Asking by voice was tried by hand with a computer voice, once in Hindi and once in Marathi.
+
+Tests 16 to 22 run only against a local server, on a separate branch of the database (`.env.test`). They publish pages without a voice, straight into that database, so they cost nothing; test 1 publishes the real way. The sign-in service keeps only a hash of a code, so the test finds the code by trying all million.
 
 The first journey also saves the picture to share, for two different lines. Test 13 also downloads the calendar file and counts its three reminders.
 

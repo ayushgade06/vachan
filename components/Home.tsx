@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, CalendarCheck, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
+import { BookOpen, CalendarCheck, Gift, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -7,12 +7,13 @@ import { LANGUAGES, type Lang, tag } from '@/lib/languages'
 import type { Key } from '@/lib/i18n-client'
 import { displayWords, splitSentences } from '@/lib/text'
 import { AddPage } from './AddPage'
-import { api, useSay, useT } from './client'
+import { PlayButton } from './Cards'
+import { api, useSay, useSound, useT } from './client'
 
 type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string; hook: { lang: string; text: string } | null }
-export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; due: boolean }
+export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; thanks: string | null; marks: number; asked: string | null; due: boolean }
 
-export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, streak, clubs }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; streak: number; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
+export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, streak, clubs, given, ready }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; streak: number; given: { pages: number; minutes: number; heard: number }; ready: { id: string; title: string }[]; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [lang, setLang] = useState(startIn)
   const [picked, setPicked] = useState(startIn) // shown as chosen at once; the page follows when its typeface is ready
@@ -51,6 +52,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
         <p className="lead">{t('home.lead')} {t('home.remember')}</p>
         <Link className="btn first" href="/example"><Play aria-hidden />{t('home.example')}</Link>
         {again && <Link className="btn first" href={`/read/${again.id}/recall`}><History aria-hidden /><span>{t('home.due')} <b lang={tag(again.language)}>{named(again)}</b></span></Link>}
+        {ready.map((r) => <Link key={r.id} className="btn first" href={`/listen/${r.id}`}><Headphones aria-hidden /><span>{t('wish.ready')} <b>{r.title}</b></span></Link>)}
         <p>{t('home.club')} <Link href="/club/new">{t('home.clubStart')}</Link></p>
         <p><Link href="/cowork">{t('home.cowork')}</Link></p>
         <fieldset>
@@ -94,7 +96,8 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
           <ul>{clubs.map((c) => <li key={c.id}><div><b>{c.name}</b><span className="hint"><span lang={tag(c.language)}>{c.title}</span>, {c.done}/{c.total}</span></div><Link className="btn" href={`/club/${c.id}`} aria-label={`${t('home.listen')}: ${c.name}`}>{t('home.listen')}</Link></li>)}</ul>
         </section>
       )}
-      {shelf.length > 0 && <Shelves shelf={shelf} streak={streak} />}
+      {shelf.length > 0 && <Shelves shelf={shelf} streak={streak} given={given} />}
+      <nav className="ways" aria-label={t('home.more')}><Link href="/requests">{t('home.requests')}</Link><Link href="/library">{t('home.library')}</Link></nav>
 
       <div className="dock">
         <p className={`say${problem ? ' problem' : ''}`} role="status">{problem}</p>
@@ -112,8 +115,8 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, s
 
 const named = (p: Shelf) => p.title || p.book_title || p.first?.slice(0, 60) || LANGUAGES[p.language].name
 
-function Shelves({ shelf, streak }: { shelf: Shelf[]; streak: number }) {
-  const t = useT(), say = useSay(), router = useRouter()
+function Shelves({ shelf, streak, given }: { shelf: Shelf[]; streak: number; given: { pages: number; minutes: number; heard: number } }) {
+  const t = useT(), say = useSay(), router = useRouter(), sound = useSound()
   const [asking, setAsking] = useState<string | null>(null)
   const [problem, setProblem] = useState('')
   async function remove(id: string) {
@@ -123,13 +126,15 @@ function Shelves({ shelf, streak }: { shelf: Shelf[]; streak: number }) {
     <section className="shelf" aria-labelledby="shelf">
       <h2 id="shelf">{t('app.pages')}</h2>
       {streak > 0 && <p className="habit"><CalendarCheck aria-hidden />{t('home.streak', { n: streak })}</p>}
+      {given.pages > 0 && <p className="habit"><Gift aria-hidden />{t('home.given', { n: given.pages, m: given.minutes, h: given.heard })}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       <ul>
         {shelf.map((p) => (
           <li key={p.id}>
             <div>
               <b lang={tag(p.language)}>{named(p)}</b>
-              <span className="hint">{t(`home.status.${p.status}` as Key)}{p.notes > 0 && `, ${t('publish.notes')}: ${p.notes}`}</span>
+              <span className="hint">{t(`home.status.${p.status}` as Key)}{p.notes > 0 && `, ${t('publish.notes')}: ${p.notes}`}{p.marks > 0 && `, ${t('ears.shelf', { n: p.marks })}`}</span>
+              {p.asked !== null && <span className="hint" style={{ display: 'block' }}>{p.asked ? t('publish.askedBy', { name: p.asked }) : t('publish.asked')}</span>}
             </div>
             {asking === p.id ? (
               <div className="stack" style={{ gap: 8 }}>
@@ -141,6 +146,7 @@ function Shelves({ shelf, streak }: { shelf: Shelf[]; streak: number }) {
               </div>
             ) : (
               <>
+                {p.thanks && <PlayButton sound={sound} src={`/api/notes/${p.thanks}`}>{t('home.thanks')}</PlayButton>}
                 <Link className="btn" href={p.status === 'published' ? `/read/${p.id}/publish` : `/read/${p.id}`}>{p.status === 'published' ? t('home.listen') : t('home.continue')}</Link>
                 <button className="btn quiet" aria-label={`${t('home.delete')}: ${p.title || p.book_title}`} onClick={() => setAsking(p.id)}><Trash2 aria-hidden /></button>
               </>

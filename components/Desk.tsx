@@ -82,6 +82,9 @@ export function Desk({ initial, askAbout }: { initial: PageView; askAbout: strin
   }, [waiting, mic.state])
   useEffect(() => { if (!ink.size) return; const id = setTimeout(() => setInk(new Map()), 2400); return () => clearTimeout(id) }, [ink])
 
+  // A listener said this sentence is wrong: the address names it, and its card opens.
+  useEffect(() => { const id = location.hash.slice(1); if (initial.sentences.some((s) => s.id === id)) setCard({ kind: 'sentence', id }) }, [initial.sentences])
+
   /* ---- Reading ---- */
   const listen = useCallback(async (sentenceId?: string) => {
     sound.stop(); setNote(null); setPriming(null)

@@ -17,7 +17,7 @@ export function unfinished({ sentences, mismatches }: Pick<FullPage, 'sentences'
   return { marks: mismatches.length, unread }
 }
 
-export async function publishPage(full: FullPage, opts: { title: string; reader: string; synthetic: boolean; publicId: string; picture?: string; words?: WordNote[] }, meter: Meter) {
+export async function publishPage(full: FullPage, opts: { title: string; reader: string; synthetic: boolean; publicId: string; listed?: boolean; picture?: string; words?: WordNote[] }, meter: Meter) {
   const { page, sentences, takes } = full
   const left = unfinished(full)
   if (left.marks || left.unread) throw new ApiError(409, 'unfinished', 'Some words are still open. Settle every mark before publishing.')
@@ -63,12 +63,13 @@ export async function publishPage(full: FullPage, opts: { title: string; reader:
 
   const [old] = await sql`select audio_key, epub_key, spoken from publications where page_id = ${page.id}`
   const [row] = await sql`
-    insert into publications (page_id, public_id, title, reader_name, synthetic, audio_key, epub_key, spoken, timeline, seconds, repaired_count, picture, words)
-    values (${page.id}, ${opts.publicId}, ${opts.title}, ${opts.reader}, ${opts.synthetic}, ${audioKey}, ${epubKey}, ${JSON.stringify(spoken)}::jsonb, ${JSON.stringify(timeline satisfies TimelineItem[])}::jsonb, ${secs}, ${repaired}, ${picture || null}, ${JSON.stringify(words)}::jsonb)
+    insert into publications (page_id, public_id, title, reader_name, synthetic, audio_key, epub_key, spoken, timeline, seconds, repaired_count, picture, words, listed)
+    values (${page.id}, ${opts.publicId}, ${opts.title}, ${opts.reader}, ${opts.synthetic}, ${audioKey}, ${epubKey}, ${JSON.stringify(spoken)}::jsonb, ${JSON.stringify(timeline satisfies TimelineItem[])}::jsonb, ${secs}, ${repaired}, ${picture || null}, ${JSON.stringify(words)}::jsonb, ${opts.listed ?? false})
     on conflict (page_id) do update set title = excluded.title, reader_name = excluded.reader_name, audio_key = excluded.audio_key, epub_key = excluded.epub_key,
       spoken = excluded.spoken, timeline = excluded.timeline, seconds = excluded.seconds, repaired_count = excluded.repaired_count,
-      picture = excluded.picture, words = excluded.words
-    returning public_id, repaired_count, seconds`
+      picture = excluded.picture, words = excluded.words, listed = excluded.listed
+    returning id, public_id, repaired_count, seconds`
+  await sql`update ears set settled_at = now() where publication_id = ${row.id}` // what listeners said was about the old recording
   await sql`update pages set status = 'published' where id = ${page.id}`
   if (old) await remove([old.audio_key, old.epub_key, ...Object.values(old.spoken as Record<string, string | null>)])
   return { publicId: row.public_id as string, repairedCount: row.repaired_count as number, seconds: row.seconds as number }
