@@ -9,7 +9,7 @@ export function view({ page, sentences, mismatches, takes }: FullPage) {
     sentences: sentences.map((s) => {
       const selected = takes.find((t) => t.sentence_id === s.id && t.selected)
       return {
-        id: s.id, paragraph: s.paragraph, text: s.text, words: displayWords(s.text), box: s.block_box, edited: s.text !== s.original_text,
+        id: s.id, paragraph: s.paragraph, text: s.text, words: displayWords(s.text), box: s.block_box, who: s.speaker, given: !!s.given, edited: s.text !== s.original_text,
         states: displayWords(s.text).map((_, i) => s.reading[i]?.st ?? null),
         fixed: selected ? ('repaired' as const) : takes.some((t) => t.sentence_id === s.id && t.source === 'read') ? ('reread' as const) : null,
         hasBefore: takes.some((t) => t.sentence_id === s.id && t.source === 'read'),

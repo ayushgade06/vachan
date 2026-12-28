@@ -4,6 +4,7 @@ import { Mast } from '@/components/Mast'
 import { db } from '@/lib/db'
 import { due } from '@/lib/due'
 import { evenings, fresh, hours, indiaDay, type Plan } from '@/lib/plan'
+import parts from '@/lib/parts.json'
 import samples from '@/lib/samples.json'
 import scans from '@/lib/scans.json'
 import { isLang, tag } from '@/lib/languages'
@@ -34,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
       <Mast ui={ui} />
       <Home
         samples={samples.map(({ id, lang, title, author, text, sourceUrl, hook }) => ({ id, lang, title, author, text, sourceUrl, hook: hook ? (ui === 'en' ? { lang: 'en', text: hook.en } : { lang: tag(lang), text: hook.own }) : null }))}
-        scans={scans.map(({ id, lang }) => ({ id, lang }))}
+        scans={scans.map(({ id, lang }) => ({ id, lang }))} scenes={parts.map((p) => ({ id: p.id, lang: p.lang, name: (p.names as Record<string, string>)[p.you] }))}
         shelf={rows.map(({ created_at, told_at, share, ...p }) => ({ ...p, due: !!told_at && due(new Date(created_at), new Date(told_at), share ?? 1, now) })) as Shelf[]} previousId={after ?? null} sampleBook={SAMPLE_BOOK} startIn={isLang(wanted) ? wanted : ui === 'en' ? 'hi-IN' : `${ui}-IN`} habit={streak(days.map((d) => d.day), now)}
         plan={{ plan, day: until ? say(until, { day: 'numeric', month: 'long' }) : '', time: until ? say(until, { hour: 'numeric', minute: '2-digit' }) : '', left: plan ? evenings(plan.by, now) : 0, fresh: fresh(now), first: indiaDay(now), last: indiaDay(new Date(+now + 365 * 86_400_000)) }} given={(given ?? { pages: 0, minutes: 0, heard: 0 }) as { pages: number; minutes: number; heard: number }} ready={ready as { id: string; title: string }[]} clubs={clubs as ComponentProps<typeof Home>['clubs']}
       />

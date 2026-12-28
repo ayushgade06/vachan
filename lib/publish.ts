@@ -32,7 +32,8 @@ export async function publishPage(full: FullPage, opts: { title: string; reader:
   const label = (k: string, v: Record<string, string | number> = {}) => fill(t[k as Key], v)
   const prev = page.previous_id ? (await sql`select r.audio_key, r.text from recaps r where r.page_id = ${page.previous_id}`)[0] : null
   const prevAudio = prev ? await load(prev.audio_key) : null
-  const readBy = opts.synthetic ? label('say.synthetic') : opts.reader ? label('say.readBy', { name: opts.reader }) : ''
+  const others = timeline.some((x) => x.computer) ? label('say.parts') : ''
+  const readBy = opts.synthetic ? label('say.synthetic') : [opts.reader && label('say.readBy', { name: opts.reader }), others].filter(Boolean).join('. ')
 
   const say = async (text: string) => {
     const pcm = readWav(await speak(text, page.language, meter))

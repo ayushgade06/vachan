@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { answer, checkReading, findPage, openPage, TOOLS } from '../lib/connector.ts'
+import { answer, checkReading, clubStatus, findPage, openPage, pagesWanted, TOOLS } from '../lib/connector.ts'
 import { LANGS } from '../lib/languages.ts'
 
 const SITE = 'https://example.test'
@@ -10,7 +10,7 @@ const page = 'हामिद ने चिमटा उठाया और द�
 test('an agent can say hello, list the tools and call one', async () => {
   assert.equal((await ask('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18')
   assert.equal((await ask('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25')
-  assert.deepEqual((await ask('tools/list')).result.tools.map((t: any) => t.name), ['find_page', 'check_reading', 'open_page'])
+  assert.deepEqual((await ask('tools/list')).result.tools.map((t: any) => t.name), ['find_page', 'check_reading', 'open_page', 'club_status', 'pages_wanted'])
   const r = (await ask('tools/call', { name: 'check_reading', arguments: { language: 'hi-IN', page, heard: page } })).result
   assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent)
 })
@@ -36,6 +36,20 @@ test('a finished page is found by the id in its link, and comes back on days 1, 
   assert.deepEqual(asked, ['sample-idgah-hindi'])
   assert.deepEqual([p.text, p.say_back_on, p.listen_here], ['आज ईद है।', ['2026-12-29', '2026-12-31', '2027-01-06', '2027-01-24'], `${SITE}/listen/sample-idgah-hindi`])
   await assert.rejects(openPage({ link: 'https://elsewhere.test/' }, SITE, find), /No published page/)
+})
+test('a club is found by its link, the invitation in it is never used, and no member is named', async () => {
+  const asked: string[] = [], slot = (n: number, state: string) => ({ n, state, by: 'Asha' })
+  const find = async (id: string) => { asked.push(id); return { name: 'Evening club', title: 'ईदगाह', author: 'प्रेमचंद', language: 'hi-IN', example: false, ended: false, finished: 1, minutes: 2, points: null, pages: [slot(1, 'finished'), slot(2, 'claimed'), slot(3, 'free')] } as never }
+  const c = await clubStatus({ link: 'https://elsewhere.test/club/abcdefghijkl?join=secretsecret' }, SITE, find)
+  assert.deepEqual(asked, ['abcdefghijkl'])
+  assert.deepEqual([c.pages_finished, c.pages_in_book, c.pages_without_a_reader, c.open_here], [1, 3, [3], `${SITE}/club/abcdefghijkl`])
+  assert.ok(!/Asha|secret/.test(JSON.stringify(c)))
+  await assert.rejects(clubStatus({ link: 'https://elsewhere.test/club/abcdefghijkl' }, SITE, async () => null), /No club/)
+})
+test('only requests that are still open are listed, in the language asked for', async () => {
+  const r = (title: string, language: string, state: string) => ({ title, author: '', language, detail: '', state }) as never
+  const out = await pagesWanted({ language: 'mr-IN' }, SITE, async () => [r('एक', 'mr-IN', 'free'), r('दोन', 'mr-IN', 'claimed'), r('एक', 'hi-IN', 'free')])
+  assert.deepEqual([out.waiting, out.requests], [1, [{ title: 'एक', author: '', detail: '' }]])
 })
 test('wrong input is refused in words, and unknown things by code', async () => {
   const call = async (args: object, name = 'check_reading') => (await ask('tools/call', { name, arguments: args }))

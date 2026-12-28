@@ -185,7 +185,7 @@ export function Desk({ initial, askAbout }: { initial: PageView; askAbout: strin
               {list.map((s) => (
                 <Sentence key={s.id} s={s} n={page.sentences.indexOf(s) + 1} ink={ink} here={here?.s === s.id && !again && !allRead && (busy || read > 0) ? here.w : -1}
                   marks={marks.filter((m) => m.sentenceId === s.id)} open={mark?.id} dim={again && picked?.id !== s.id} focus={again && picked?.id === s.id}
-                  pickable={!busy} onMark={(id) => { if (!busy) setCard({ kind: 'mark', id }) }} onPick={() => setCard({ kind: 'sentence', id: s.id })} />
+                  pickable={!busy && !s.given} onMark={(id) => { if (!busy) setCard({ kind: 'mark', id }) }} onPick={() => setCard({ kind: 'sentence', id: s.id })} />
               ))}
             </p>
           ))}

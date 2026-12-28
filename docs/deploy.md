@@ -13,6 +13,7 @@ npm run migrate                                             # creates the tables
 npm run agent                                               # creates or updates the word-notes agent; safe to run again
 node --env-file=.env --env-file-if-exists=.env.local scripts/make-sample.ts   # the finished sample
 node --env-file=.env --env-file-if-exists=.env.local scripts/make-club.ts     # the example club
+node --env-file=.env --env-file-if-exists=.env.local scripts/make-part.ts     # the computer's lines in the scene
 npx vercel deploy --prod
 ```
 
@@ -31,4 +32,6 @@ Check the live site with the same browser tests used locally:
 BASE_URL=https://your-site.vercel.app npx playwright test
 ```
 
-`vercel.json` keeps the server in Singapore, close to the database, and runs the clean-up job at 02:00 IST.
+`vercel.json` keeps the server in Singapore, close to the database, runs the clean-up job at 02:00 IST and sends the reminder at 20:00 IST. On the free plan each starts at any minute of that hour.
+
+The reminder is optional; without its two keys the section does not appear. Make them with `npx web-push generate-vapid-keys` and add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` like the others.

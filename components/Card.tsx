@@ -7,7 +7,7 @@ import { useT } from './client'
 const W = 1080, H = 1350, EDGE = 96
 
 /** A picture to share: one line of the page, chosen by the reader. It is drawn in the browser and sent nowhere. */
-export function Card({ lines, language, book, author }: { lines: string[]; language: Lang; book: string; author: string }) {
+export function Card({ lines, language, book, author, title }: { lines: string[]; language: Lang; book: string; author: string; title?: string }) {
   const t = useT(), canvas = useRef<HTMLCanvasElement>(null), [at, setAt] = useState(0), [canShare, setCanShare] = useState(false)
   const said = t('card.said'), line = lines[at]
   useEffect(() => { setCanShare(!!navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] })) }, [])
@@ -56,10 +56,10 @@ export function Card({ lines, language, book, author }: { lines: string[]; langu
   })
   return (
     <section className="stack" aria-labelledby="card">
-      <h2 id="card">{t('card.title')}</h2>
-      <label className="field"><span>{t('card.line')}</span>
+      <h2 id="card">{title ?? t('card.title')}</h2>
+      {lines.length > 1 && <label className="field"><span>{t('card.line')}</span>
         <select value={at} onChange={(e) => setAt(Number(e.target.value))} lang={tag(language)}>{lines.map((l, i) => <option key={i} value={i}>{l}</option>)}</select>
-      </label>
+      </label>}
       <canvas ref={canvas} className="sharecard" width={W} height={H} role="img" aria-label={`${line} ${[book, author].filter(Boolean).join(', ')}. ${said}`} />
       <button className="btn" style={{ justifySelf: 'start' }} onClick={send}>{canShare ? <Share2 aria-hidden /> : <Download aria-hidden />}{t(canShare ? 'card.send' : 'card.save')}</button>
     </section>

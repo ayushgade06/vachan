@@ -402,10 +402,13 @@ test('the example shows every step without a microphone, and calls nothing', asy
 
 test('Cowork can find a page through the connector, and its link opens in that language', async ({ page, request }) => {
   const call = (body: object) => request.post('/api/mcp', { data: { jsonrpc: '2.0', id: 1, ...body } })
-  expect((await (await call({ method: 'tools/list' })).json()).result.tools).toHaveLength(3)
+  expect((await (await call({ method: 'tools/list' })).json()).result.tools).toHaveLength(5)
   const found = (await (await call({ method: 'tools/call', params: { name: 'find_page', arguments: { language: 'mr-IN' } } })).json()).result.structuredContent
   const done = (await (await call({ method: 'tools/call', params: { name: 'open_page', arguments: { link: SAMPLE } } })).json()).result.structuredContent
   expect(done.text).toContain('ईद')
+  const club = (await (await call({ method: 'tools/call', params: { name: 'club_status', arguments: { link: 'https://vachan-gamma.vercel.app/club/example-club-idgah' } } })).json()).result.structuredContent
+  expect([club.pages_finished, club.pages_in_book, club.example_read_by_a_computer]).toEqual([5, 5, true])
+  expect((await (await call({ method: 'tools/call', params: { name: 'pages_wanted', arguments: { language: 'hi-IN' } } })).json()).result.structuredContent.requests).toBeInstanceOf(Array)
   expect((await request.get('/api/mcp')).status()).toBe(405)
   expect((await request.post('/api/mcp', { data: Buffer.from('{'), headers: { 'content-type': 'application/json' } })).status()).toBe(400)
   expect((await request.post('/api/mcp', { data: {}, headers: { origin: 'https://elsewhere.test' } })).status()).toBe(403)

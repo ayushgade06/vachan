@@ -41,6 +41,23 @@ The result is a listener page built for ears and keyboard, and an EPUB 3 book wi
 - A picture of one line to share
 - Twelve uses of Sarvam, each with a job (table in the README)
 
+- A scene with parts: a computer voice plays the grandmother, you are Hamid
+- A New Year reading fortnight for clubs, with no ranking of people
+- Votes on the next page, a day to meet with questions, and classes that show a teacher only who finished what
+- Your own numbers, private to you, and one evening reminder if you ask for it
+
+## Text for the final form
+
+> **Vachan** turns a reading resolution into a talking book for someone who can't see. You read a page aloud. The page and your voice check each other: Vachan marks the words you skipped, the words you changed and the words the scan got wrong. You settle them, say the page back from memory, and publish a page that works by ear. A club can read a whole book this way, each member a page, and out comes one talking book.
+>
+> Try it without a microphone or an account: https://vachan-gamma.vercel.app/example, then https://vachan-gamma.vercel.app/club/example-club-idgah.
+>
+> Eleven Sarvam products each do a job: Document AI, Saaras, Prism, 105B, voice cloning, Bulbul, Dictate, Token Factory, Managed Agents, Voice Agents and Cowork, with Mayura for translation. It works in ten Indian languages; accuracy was measured on real voices in Hindi and Marathi, and the misses are published.
+>
+> Not done yet: no blind listener has tried it, and no real club has read a book in it.
+>
+> Live: https://vachan-gamma.vercel.app · Code: https://github.com/ayushgade06/vachan · Video: https://youtu.be/mKrmXc0OFkk
+
 ## Demo, 90 seconds
 
 | Time | Screen | Voice |

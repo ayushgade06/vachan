@@ -25,4 +25,4 @@ export function proxy(req: NextRequest) {
   res.headers.set('Content-Security-Policy', csp)
   return res
 }
-export const config = { matcher: [{ source: '/((?!api|_next/static|_next/image|favicon|icon|scans|help|recorder.js).*)', missing: [{ type: 'header', key: 'next-router-prefetch' }] }] }
+export const config = { matcher: [{ source: '/((?!api|_next/static|_next/image|favicon|icon|scans|help|recorder.js|sw.js).*)', missing: [{ type: 'header', key: 'next-router-prefetch' }] }] }

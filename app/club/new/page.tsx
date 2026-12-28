@@ -21,6 +21,7 @@ export default async function Page() {
           <h1 className="big">{t['club.newTitle']}</h1>
           <p>{t['club.newLead']}</p>
           <p><Link href={`/club/${EXAMPLE_CLUB}`}>{t['home.clubExample']}</Link></p>
+          <p><Link href="/class">{t['class.have']}</Link></p>
         </div>
         <NewClub books={sampleBooks()} language={ui === 'en' ? 'hi-IN' : `${ui}-IN` as Lang} name={name} />
       </main>

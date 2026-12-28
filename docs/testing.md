@@ -2,9 +2,9 @@
 
 | What | Command | Covers |
 |---|---|---|
-| Logic, 94 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector, claims on a club's pages, when a talk opens, names |
+| Logic, 103 tests | `npm test` | Spelling folding, sentence splitting, word matching, pause cutting, WAV handling, book timeline, EPUB structure, consent words, recap grounding, uploads, which AI notes are kept, when a page comes back, days read in a row, the Cowork connector, claims on a club's pages, when a talk opens, names, the points of the fortnight, what to read next, pace, firsts, which addresses a reminder may go to |
 | Spending limit | `npm run test:db` | Ten parallel calls cannot pass the limit; failed calls cost nothing. An agent that fails is asked once and leaves no notes. A guest is joined to an account once, without losing or doubling a row. Uses the database in `.env.test`, or `.env` |
-| Browser, 33 tests | `npm run test:e2e` | Below |
+| Browser, 38 tests | `npm run test:e2e` | Below |
 | Accuracy | `npm run accuracy` | Real recordings. Answers are cached in `.data`, so repeats are free |
 | Ten languages | `node --env-file=.env scripts/walk.ts <site> hi1,mr1,… --repair --recap` | A page in each language from reading to talking book, voice repair included |
 | EPUB | [EPUBCheck](https://github.com/w3c/epubcheck) 5.3.0 | Two sample books, a Marathi one and one with notes: no errors or warnings |
@@ -40,9 +40,17 @@ axe checks for WCAG 2.2 A and AA problems on every screen those journeys open. S
 21. A page that is not ticked never appears in the library, and nobody else can tick it. Two different people reporting a page take it out; one person reporting twice does not.
 22. A friend reads the same page, a second listener marks a sentence, the reader settles one mark and opens the page again for another, and a listen is counted once per visitor and never for the reader.
 
+23. A club joins the fortnight and gets two points, two members vote and move a vote, and the host sets a day to meet with questions and a calendar file (`more.spec.ts`). A member cannot do what the host can.
+24. A class: two pupils join with the code. The teacher sees who finished which page and gets no link to the recording. A pupil sees no other name. A stranger and the Cowork tool see nothing.
+25. The reading page counts one page, its pace and one first.
+26. The reminder refuses every address that is not a browser's push service.
+27. The scene with parts (`part.spec.ts`): the computer reads, stops at each of the reader's three lines and goes on by itself after them. The page is published and names the computer's voices. Deleting it leaves the shared recordings for the next visitor. This one uses real speech recognition and speaks one title.
+
+The reminder was also sent for real from the evening job to Chrome on Windows: it arrived after a second, and starting the job again sent nothing. Windows itself hid the notification in the test browser, so Chrome was told to draw it.
+
 Asking by voice was tried by hand with a computer voice, once in Hindi and once in Marathi.
 
-Tests 16 to 22 run only against a local server, on a separate branch of the database (`.env.test`). They publish pages without a voice, straight into that database, so they cost nothing; test 1 publishes the real way. The sign-in service keeps only a hash of a code, so the test finds the code by trying all million.
+Tests 16 to 26 run only against a local server, on a separate branch of the database (`.env.test`). They publish pages without a voice, straight into that database, so they cost nothing; test 1 publishes the real way. The sign-in service keeps only a hash of a code, so the test finds the code by trying all million.
 
 The first journey also saves the picture to share, for two different lines. Test 13 also downloads the calendar file and counts its three reminders.
 
@@ -63,4 +71,4 @@ Asked with a computer voice, in Hindi, on the sample page. "Which festival is th
 
 ## Not tested
 
-A real printed page with a picture. NVDA, TalkBack and VoiceOver. Safari and Firefox. A real phone. A person reading a full page and settling its marks. Voice repair is checked by `walk.ts`, not by the browser tests.
+A real printed page with a picture. NVDA, TalkBack and VoiceOver. Safari and Firefox. A real phone, and so reminders on a phone. A club, a class or a request with real people. A scene read by a person: only a computer voice has played Hamid. A whole club or request on the live site, where these tests would leave invented entries. A person reading a full page and settling its marks. Voice repair is checked by `walk.ts`, not by the browser tests.

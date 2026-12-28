@@ -25,10 +25,12 @@ export type Insights = { title: string; points: { point: string; quote: string }
 export type Sentence = {
   id: string; page_id: string; position: number; paragraph: number; text: string; original_text: string
   block_box: [number, number, number, number] | null; reading: (WordReading | null)[]
+  /** In a scene with parts: who speaks, and the computer's recording of the line. The reader's own lines have none. */
+  speaker: string | null; given: { key: string; secs: number } | null
 }
 export type Mismatch = {
   id: string; sentence_id: string; word_index: number; page_word: string; heard_word: string
   verdict: 'misread' | 'page_error' | 'unsure' | 'skipped' | 'extra'; probability: number | null; resolution: string | null
 }
 export type Take = { id: string; sentence_id: string; source: 'read' | 'reread' | 'repaired'; clips: Clip[]; selected: boolean }
-export type TimelineItem = { id: string; text: string; start: number; end: number; repaired: boolean; paragraph: number }
+export type TimelineItem = { id: string; text: string; start: number; end: number; repaired: boolean; paragraph: number; computer?: true }

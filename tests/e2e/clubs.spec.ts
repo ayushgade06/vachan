@@ -5,7 +5,7 @@ import { axe, faults, narrow, publishFree } from './helpers.ts'
 
 test.skip(!!process.env.BASE_URL, 'These write to the test database.')
 const visitor = async (browser: Browser) => (await browser.newContext()).newPage()
-const row = (page: Page, n: number) => page.getByRole('listitem').filter({ hasText: `Page ${n}` })
+const row = (page: Page, n: number) => page.getByRole('region', { name: 'Pages' }).getByRole('listitem').filter({ hasText: `Page ${n}` })
 
 /** Only the hash of a code is stored. On the test database there is time to try all million of them. */
 async function codeFor(email: string) {

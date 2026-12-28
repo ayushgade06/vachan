@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { fromVercel } from '@/lib/cron'
 import { db } from '@/lib/db'
 import { keepRecording, remove, waiting } from '@/lib/files'
 import { forgetVoice } from '@/lib/repair'
@@ -7,8 +7,7 @@ export const maxDuration = 300
 
 /** Daily: delete copied voices after 24 hours, and unpublished pages after 30 days. Vercel calls it with CRON_SECRET. */
 export async function GET(req: Request) {
-  const want = Buffer.from(`Bearer ${process.env.CRON_SECRET}`), got = Buffer.from(req.headers.get('authorization') ?? '')
-  if (!process.env.CRON_SECRET || want.length !== got.length || !timingSafeEqual(want, got)) return new Response(null, { status: 401 })
+  if (!fromVercel(req)) return new Response(null, { status: 401 })
   const sql = db()
   const voices = await sql`select reader_id from voices where delete_after < now()`
   const gone = await Promise.allSettled(voices.map((v) => forgetVoice(v.reader_id)))

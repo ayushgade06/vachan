@@ -34,6 +34,8 @@ export const POST = route(async (req, { id }) => {
   const target = only ? sentences.find((s) => s.id === only) : undefined
   if (only && !target) throw new ApiError(404, 'not_found', 'That sentence is not on this page.')
 
+  if (target?.given || (!only && sentences.some((s) => s.given))) throw new ApiError(409, 'state', 'A computer voice reads this line.')
+
   // Store and listen at the same time. The recording is kept even if recognition fails.
   const key: string = known?.audio_key ?? newKey('segments', 'wav')
   // Promise.resolve matters: a Neon query runs again for every `then`, and this one is awaited in three places.

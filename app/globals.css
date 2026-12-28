@@ -302,3 +302,20 @@ mark.found { background: none; color: inherit; border-bottom: 3px solid var(--fo
 .shelf .habit { align-items: start; }
 .shelf .habit svg { flex: none; margin-top: 2px; }
 .shelf .habit b { display: inline; font: inherit; font-weight: 600; }
+.scene .lines { display: grid; gap: var(--s4); }
+.scene .lines > div { padding: var(--s2) var(--s4); border-left: 3px solid var(--line); }
+.scene .lines .book { font-size: 1.3rem; line-height: 1.7; color: var(--ink-soft); }
+.scene .lines .yours { border-color: var(--focus); }
+.scene .lines .yours .book, .scene .lines [aria-current] .book { color: var(--ink); }
+.scene .lines .yours .book { font-size: 1.6rem; }
+.scene .lines [aria-current] { background: #fff; border-radius: 0 8px 8px 0; }
+.scene .who { font-size: 0.9375rem; color: var(--ink-soft); }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s5) var(--s4); margin: 0; }
+.numbers dt { font-size: var(--small); color: var(--ink-soft); }
+.numbers dd { margin: 0; font: 400 2rem/1.3 var(--book); font-variant-numeric: tabular-nums; }
+.numbers dd.names { font-size: 1.25rem; }
+.first-mark { display: inline-flex; align-items: center; gap: var(--s2); }
+.first-mark svg { width: 20px; height: 20px; }
+.asks { display: grid; gap: var(--s3); padding: 0; margin: 0; list-style: none; }
+.code { font: 600 1.75rem/1.4 var(--ui); letter-spacing: 0.12em; overflow-wrap: anywhere; }
+.shelf ol { list-style: none; margin: 0; padding: 0; }

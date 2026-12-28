@@ -8,7 +8,7 @@ export const RATE = 24000
 const GAP = 0.3
 const PARAGRAPH_GAP = 0.7
 
-export type SentenceAudio = { sentence: Pick<Sentence, 'id' | 'text' | 'paragraph'>; clips: Clip[]; repaired: boolean }
+export type SentenceAudio = { sentence: Pick<Sentence, 'id' | 'text' | 'paragraph'>; clips: Clip[]; repaired: boolean; computer?: boolean }
 
 export function sentencePcm(clips: Clip[], recordings: Record<string, Pcm>): Pcm {
   return concat(clips.map((c) => fade(resample(slice(recordings[c.key], c.start, c.end), RATE))), RATE)
@@ -30,7 +30,7 @@ export function assemble(parts: SentenceAudio[], recordings: Record<string, Pcm>
     }
     const a = fade(gain(audio[i], target))
     out.push(a)
-    timeline.push({ id: p.sentence.id, text: p.sentence.text, paragraph: p.sentence.paragraph, repaired: p.repaired, start: samples / RATE, end: (samples + a.data.length) / RATE })
+    timeline.push({ id: p.sentence.id, text: p.sentence.text, paragraph: p.sentence.paragraph, repaired: p.repaired, ...(p.computer && { computer: true as const }), start: samples / RATE, end: (samples + a.data.length) / RATE })
     samples += a.data.length
   })
   out.push(silence(0.4, RATE))
@@ -39,6 +39,7 @@ export function assemble(parts: SentenceAudio[], recordings: Record<string, Pcm>
 
 /** The audio a sentence has now: the chosen take, or the reading itself. */
 export function currentClips(s: Sentence, takes: Take[], read: (s: Sentence) => Clip[]) {
+  if (s.given) return { clips: [{ key: s.given.key, start: 0, end: s.given.secs }], repaired: false, computer: true }
   const take = takes.find((t) => t.sentence_id === s.id && t.selected)
   return { clips: take?.clips ?? read(s), repaired: take?.source === 'repaired' }
 }

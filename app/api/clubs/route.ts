@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { MOST_PAGES, sampleBooks } from '@/lib/clubs'
+import { classCode, MOST_PAGES, sampleBooks } from '@/lib/clubs'
 import { ApiError } from '@/lib/errors'
 import { isLang } from '@/lib/languages'
 import { line } from '@/lib/notes'
@@ -22,8 +22,8 @@ export const POST = route(async (req) => {
   const sql = db(), id = publicId()
   const [made] = await sql`
     with c as (
-      insert into clubs (public_id, invite, host, name, language, title, author)
-      select ${id}, ${publicId()}, ${reader}, ${name}, ${language}, ${title}, ${book?.author ?? line(body.author, 80)}
+      insert into clubs (public_id, invite, classroom, host, name, language, title, author)
+      select ${id}, ${body.classroom ? classCode() : publicId()}, ${!!body.classroom}, ${reader}, ${name}, ${language}, ${title}, ${book?.author ?? line(body.author, 80)}
       where (select count(*) from clubs where host = ${reader} and created_at > now() - interval '1 day') < 10 returning id
     ), m as (insert into members (club_id, reader_id) select id, ${reader} from c),
     p as (insert into club_pages (club_id, position, sample_id) select c.id, x.position, x.sample from c, jsonb_to_recordset(${JSON.stringify(Array.from({ length: count }, (_, position) => ({ position, sample: book?.pages[position] ?? null })))}::jsonb) as x(position int, sample text))

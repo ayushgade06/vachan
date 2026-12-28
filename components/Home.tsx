@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, CalendarCheck, Gift, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
+import { BookOpen, CalendarCheck, Drama, Gift, Headphones, History, Play, Plus, ScanText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -15,7 +15,7 @@ import { PlanCard, type PlanView } from './Plan'
 type Sample = { id: string; lang: string; title: string; author: string; text: string; sourceUrl: string; hook: { lang: string; text: string } | null }
 export type Shelf = { id: string; status: string; language: Lang; book_title: string; sample_id: string | null; public_id: string | null; title: string | null; first: string | null; notes: number; thanks: string | null; marks: number; asked: string | null; due: boolean }
 
-export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, habit, plan, clubs, given, ready }: { samples: Sample[]; scans: { id: string; lang: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; habit: Habit; plan: PlanView; given: { pages: number; minutes: number; heard: number }; ready: { id: string; title: string }[]; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
+export function Home({ samples, scans, scenes, shelf, previousId, sampleBook, startIn, habit, plan, clubs, given, ready }: { samples: Sample[]; scans: { id: string; lang: string }[]; scenes: { id: string; lang: string; name: string }[]; shelf: Shelf[]; previousId: string | null; sampleBook: string; startIn: string; habit: Habit; plan: PlanView; given: { pages: number; minutes: number; heard: number }; ready: { id: string; title: string }[]; clubs: { id: string; name: string; title: string; language: Lang; done: number; total: number }[] }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [lang, setLang] = useState(startIn)
   const [picked, setPicked] = useState(startIn) // shown as chosen at once; the page follows when its typeface is ready
@@ -25,13 +25,13 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, h
   const [adding, setAdding] = useState(false)
   const book = useRef<HTMLDivElement>(null)
   const sample = samples.find((s) => s.lang === lang) ?? samples[0]
-  const scan = scans.find((s) => s.lang === lang)
+  const scan = scans.find((s) => s.lang === lang), scene = scenes.find((s) => s.lang === lang)
   useEffect(() => { if (previousId) setAdding(true) }, [previousId])
 
-  async function open(what: 'sample' | 'scan') {
+  async function open(what: 'sample' | 'scan' | 'part') {
     setBusy(what); setProblem('')
     try {
-      const { pageId } = await api<{ pageId: string }>('/api/pages', { json: what === 'sample' ? { sampleId: sample.id } : { scanId: scan!.id } })
+      const { pageId } = await api<{ pageId: string }>('/api/pages', { json: what === 'sample' ? { sampleId: sample.id } : what === 'part' ? { sampleId: scene!.id } : { scanId: scan!.id } })
       router.push(`/read/${pageId}`)
     } catch (e) { setProblem(say(e)); setBusy(null) }
   }
@@ -86,6 +86,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, h
           </div>
           <div className="more">
             <button className="btn quiet" onClick={() => setAdding(true)}><Plus aria-hidden />{t('home.own')}</button>
+            {scene && <button className={`btn quiet${busy === 'part' ? ' busy' : ''}`} aria-busy={busy === 'part'} disabled={!!busy} onClick={() => open('part')}><Drama aria-hidden />{t('home.part', { name: scene.name })}</button>}
             {scan && <button className={`btn quiet${busy === 'scan' ? ' busy' : ''}`} aria-busy={busy === 'scan'} disabled={!!busy} onClick={() => open('scan')}><ScanText aria-hidden />{t('home.scan')}</button>}
             <Link className="btn quiet aside" href={`/listen/${sampleBook}`}><Headphones aria-hidden />{t('home.hear')}</Link>
           </div>
@@ -99,7 +100,7 @@ export function Home({ samples, scans, shelf, previousId, sampleBook, startIn, h
         </section>
       )}
       {shelf.length > 0 && <Shelves shelf={shelf} habit={habit} plan={plan} given={given} />}
-      <nav className="ways" aria-label={t('home.more')}><Link href="/requests">{t('home.requests')}</Link><Link href="/library">{t('home.library')}</Link></nav>
+      <nav className="ways" aria-label={t('home.more')}><Link href="/me">{t('me.title')}</Link><Link href="/fortnight">{t('fort.title')}</Link><Link href="/requests">{t('home.requests')}</Link><Link href="/library">{t('home.library')}</Link></nav>
 
       <div className="dock">
         <p className={`say${problem ? ' problem' : ''}`} role="status">{problem}</p>

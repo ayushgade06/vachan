@@ -13,6 +13,7 @@ async function find(id: string) {
   const club = c && await findClub(c.public_id, reader)
   if (!club || !reader || !club.member) throw new ApiError(403, 'member', 'Only members can do this.')
   const slot = (await slotsOf(club.id, reader)).find((s) => s.id === id)!
+  if (club.classroom) throw new ApiError(409, 'class', 'A class does not have this.')
   const mine = slot.page_reader === reader
   return { reader, club, slot, mine, open: talkOpen({ member: true, finished: !!slot.public_id, mine, heard: !!slot.heard_at }) }
 }

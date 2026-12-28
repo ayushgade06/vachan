@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import parts from '@/lib/parts.json'
 import samples from '@/lib/samples.json'
 import scans from '@/lib/scans.json'
 import { placeFor, take } from '@/lib/places'
@@ -13,7 +14,7 @@ import { publication } from '@/lib/listen'
 import { route } from '@/lib/route'
 import { parsePage } from '@/lib/sarvam'
 import { ensureReader } from '@/lib/session'
-import { splitSentences } from '@/lib/text'
+import { displayWords, splitSentences } from '@/lib/text'
 
 const RIGHTS = ['public-domain', 'open-licence', 'own-work']
 const clean = (v: unknown, max = 160) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
@@ -41,6 +42,19 @@ export const POST = route(async (req) => {
   const turn = typeof body.turnOf === 'string' ? await publication(body.turnOf) : null
   if (body.turnOf && !turn) throw new ApiError(404, 'not_found', 'This page is no longer shared.')
 
+  /** A scene: the computer's lines are read already, and the reader's own are open. */
+  const insertPart = async (p: (typeof parts)[number]) => {
+    const list = p.lines.map((l, position) => ({ position, paragraph: l.paragraph, text: l.text, speaker: l.who, given: 'key' in l && l.key ? { key: l.key, secs: l.secs } : null, reading: 'key' in l && l.key ? displayWords(l.text).map(() => ({ st: 'ok' })) : [] }))
+    const [row] = await sql`
+      with p as (
+        insert into pages (reader_id, previous_id, sample_id, book_title, author, language, source_url, rights_basis, status, turn_of)
+        values (${reader}, null, ${p.id}, ${p.title}, ${p.author}, ${p.lang}, ${p.sourceUrl}, 'public-domain', 'reading', ${turn?.id ?? null}) returning id
+      ), s as (
+        insert into sentences (page_id, position, paragraph, text, original_text, speaker, given, reading)
+        select p.id, x.position, x.paragraph, x.text, x.text, x.speaker, x.given, x.reading from p, jsonb_to_recordset(${JSON.stringify(list)}::jsonb) as x(position int, paragraph int, text text, speaker text, given jsonb, reading jsonb)
+      ) select id from p`
+    return Response.json({ pageId: row.id, status: 'reading' }, { status: 201 })
+  }
   const insertText = async (text: string, page: { sample: string | null; title: string; author: string; lang: Lang; source: string | null; rights: string; status: string }) => {
     const list = text.split(/\n+/).flatMap((para, p) => splitSentences(para).map((t) => ({ text: t, paragraph: p }))).map((s, position) => ({ ...s, position }))
     if (!list.length) throw new ApiError(400, 'text', 'There are no words to read in that text.')
@@ -56,8 +70,11 @@ export const POST = route(async (req) => {
     return Response.json({ pageId: row.id, status: page.status }, { status: 201 })
   }
 
+  const source = turn ? (await sql`select sample_id, rights_basis from pages where id = ${turn.page_id}`)[0] : null
+  const part = parts.find((x) => x.id === (source?.sample_id ?? body.sampleId))
+  if (part && !place) return insertPart(part)
   if (turn) {
-    const [p] = await sql`select sample_id, rights_basis from pages where id = ${turn.page_id}`
+    const p = source!
     const rows = await sql`select paragraph, string_agg(text, ' ' order by position) as text from sentences where page_id = ${turn.page_id} group by paragraph order by paragraph`
     return insertText(rows.map((r) => r.text).join('\n'), { sample: p.sample_id, title: turn.book_title, author: turn.author, lang: turn.language, source: turn.source_url, rights: p.rights_basis, status: 'reading' })
   }

@@ -9,6 +9,7 @@ import { tag } from '@/lib/languages'
 import { AddPage } from './AddPage'
 import { api, useSay, useT } from './client'
 import { MyName } from './NewClub'
+import { Meet, Next } from './Next'
 import { Thread } from './Thread'
 
 export function Club({ initial, invite, name }: { initial: ClubView; invite: string | null; name: string }) {
@@ -39,10 +40,13 @@ export function Club({ initial, invite, name }: { initial: ClubView; invite: str
         <h1 className="big">{club.name}</h1>
         <p><span lang={lang} className="booktitle">{club.title}</span>{club.author && <span lang={lang}>, {club.author}</span>}</p>
         {club.example && <p className="label">{t('club.example')}</p>}
+        {club.classroom && <p className="label">{t('class.label')}</p>}
         {club.ended && <p className="label">{t('club.ended')}</p>}
-        <p>{t('club.progress', { n: club.finished, total: club.pages.length, m: club.minutes })}</p>
+        {club.classroom && <p className="hint">{t(club.host ? 'class.hint' : 'class.pupil')}</p>}
+        {(!club.classroom || club.member) && <p>{t('club.progress', { n: club.finished, total: club.pages.length, m: club.minutes })}</p>}
+        {club.points !== null && <p><Link href="/fortnight">{t('fort.title')}</Link>. {t('fort.points', { n: club.points })}</p>}
         {active.length > 0 && <p className="hint">{t('club.week', { names: active.map((m) => m.name).join(', ') })}</p>}
-        {club.finished > 0 && <Link className="btn solid" style={{ justifySelf: 'start' }} href={listen}><Headphones aria-hidden />{t('club.listen')}</Link>}
+        {club.finished > 0 && !club.classroom && <Link className="btn solid" style={{ justifySelf: 'start' }} href={listen}><Headphones aria-hidden />{t('club.listen')}</Link>}
       </div>
       <p className={problem ? 'problem' : 'sr'} role="status">{problem}</p>
 
@@ -50,12 +54,13 @@ export function Club({ initial, invite, name }: { initial: ClubView; invite: str
         <form className="panel stack" onSubmit={(e) => { e.preventDefault(); void act('join', { action: 'join', invite, ...Object.fromEntries(new FormData(e.currentTarget)) }).then((ok) => { if (ok) history.replaceState(null, '', `/club/${club.id}`) }) }}>
           <h2>{t('club.joinTitle')}</h2>
           <p>{t('club.joinLead', { n: club.count })}</p>
+          {club.classroom && <p>{t('class.rule')}</p>}
           <MyName name={name} />
           <button className={`btn solid${busy === 'join' ? ' busy' : ''}`} disabled={!!busy} style={{ justifySelf: 'start' }}>{t('club.join')}</button>
         </form>
       ) : <p>{t(club.removed ? 'club.removed' : 'club.needInvite')}</p>)}
 
-      <section className="shelf inpage" aria-labelledby="pages">
+      {club.pages.length > 0 && <section className="shelf inpage" aria-labelledby="pages">
         <h2 id="pages">{t('club.pages')}</h2>
         {club.member && !club.ended && <p className="hint">{t('club.claimHint')}</p>}
         <ul>
@@ -69,16 +74,20 @@ export function Club({ initial, invite, name }: { initial: ClubView; invite: str
               {club.member && !club.ended && p.state === 'free' && <button className={`btn${busy === p.id ? ' busy' : ''}`} disabled={!!busy} aria-label={`${t('club.claim')}: ${t('club.page', { n: p.n })}`} onClick={() => void act(p.id, { action: 'claim', page: p.id })}>{t('club.claim')}</button>}
               {club.member && !club.ended && p.mine && p.state !== 'finished' && <button className={`btn solid${busy === p.id ? ' busy' : ''}`} disabled={!!busy} aria-label={`${t(p.pageId ? 'home.continue' : 'club.read')}: ${t('club.page', { n: p.n })}`} onClick={() => void read(p)}><Mic aria-hidden />{t(p.pageId ? 'home.continue' : 'club.read')}</button>}
               {club.member && !club.ended && (p.mine || club.host) && (p.state === 'claimed' || p.state === 'reading') && <button className="btn quiet" disabled={!!busy} aria-label={`${t('club.release')}: ${t('club.page', { n: p.n })}`} onClick={() => void act('release', { action: 'release', page: p.id })}>{t('club.release')}</button>}
-              {p.state === 'finished' && <Link className="btn" aria-label={`${t('home.listen')}: ${t('club.page', { n: p.n })}`} href={p.mine && p.pageId ? `/read/${p.pageId}/publish` : `${listen}?from=${p.n}`}>{p.mine ? <BookOpen aria-hidden /> : <Headphones aria-hidden />}{t('home.listen')}</Link>}
-              {club.member && p.state === 'finished' && <button className="btn quiet" aria-expanded={talking === p.id} aria-label={`${t('talk.title')}: ${t('club.page', { n: p.n })}`} onClick={() => setTalking(talking === p.id ? null : p.id)}><MessagesSquare aria-hidden />{t('talk.title')}{p.talk > 0 && ` (${p.talk})`}</button>}
+              {p.state === 'finished' && (p.mine || !club.classroom) && <Link className="btn" aria-label={`${t('home.listen')}: ${t('club.page', { n: p.n })}`} href={p.mine && p.pageId ? `/read/${p.pageId}/publish` : `${listen}?from=${p.n}`}>{p.mine ? <BookOpen aria-hidden /> : <Headphones aria-hidden />}{t('home.listen')}</Link>}
+              {club.member && !club.classroom && p.state === 'finished' && <button className="btn quiet" aria-expanded={talking === p.id} aria-label={`${t('talk.title')}: ${t('club.page', { n: p.n })}`} onClick={() => setTalking(talking === p.id ? null : p.id)}><MessagesSquare aria-hidden />{t('talk.title')}{p.talk > 0 && ` (${p.talk})`}</button>}
               {talking === p.id && <Thread page={p.id} hear={`${listen}?from=${p.n}`} name={name} />}
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
+
+      {club.next && club.count > 1 && club.next.choices.length > 1 && <Next club={club} busy={busy} act={act} />}
+      {club.member && !club.ended && !club.classroom && <Meet club={club} busy={busy} act={act} />}
 
       {club.member && <>
-        {club.invite && (
+        {club.invite && club.classroom && club.host && <section className="stack" aria-labelledby="code" style={{ gap: 8 }}><h2 id="code">{t('class.code')}</h2><p className="code">{club.invite}</p><p>{t('class.share', { link: `${origin.replace(/^https?:\/\//, '')}/class` })}</p><p className="hint">{t('class.rule')}</p></section>}
+        {club.invite && !club.classroom && (
           <section className="stack" aria-labelledby="invite">
             <h2 id="invite">{t('club.invite')}</h2>
             <p className="hint">{t('club.inviteHint')}</p>
@@ -96,7 +105,8 @@ export function Club({ initial, invite, name }: { initial: ClubView; invite: str
               {club.host && !m.me && !club.ended && <button className="btn quiet danger" disabled={!!busy} aria-label={`${t('club.remove')}: ${m.name}`} onClick={() => void act('remove', { action: 'remove', member: m.id })}><UserMinus aria-hidden />{t('club.remove')}</button>}</li>
           ))}</ul>
         </section>
-        {club.host && <label className="choice"><input type="checkbox" checked={club.listed} disabled={!!busy} onChange={(e) => void act('list', { action: 'list', listed: e.target.checked })} /><span>{t('club.list')}<br /><small className="hint">{t('club.listHint')}</small></span></label>}
+        {club.host && !club.classroom && <label className="choice"><input type="checkbox" checked={club.contest} disabled={!!busy} onChange={(e) => void act('contest', { action: 'contest', contest: e.target.checked })} /><span>{t('club.contest')}<br /><small className="hint">{t('club.contestHint')}</small></span></label>}
+        {club.host && !club.classroom && <label className="choice"><input type="checkbox" checked={club.listed} disabled={!!busy} onChange={(e) => void act('list', { action: 'list', listed: e.target.checked })} /><span>{t('club.list')}<br /><small className="hint">{t('club.listHint')}</small></span></label>}
         {club.host && !club.ended && (
           <form className="stack" onSubmit={(e) => { e.preventDefault(); void act('rename', { action: 'rename', ...Object.fromEntries(new FormData(e.currentTarget)) }) }}>
             <label className="field"><span>{t('club.name')}</span><input className="input" name="name" defaultValue={club.name} required minLength={2} maxLength={60} /></label>

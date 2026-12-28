@@ -49,7 +49,7 @@ The word-notes agent is code: `lib/word-agent.ts` holds its instructions and set
 
 ## The connector for Cowork
 
-An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP over HTTP, and `lib/connector.ts` holds the three tools. They reuse the app's own parts: the sample books, the aligner, and published pages. The tools only read, run no model and keep no session, so they need no sign-in. `open_page` takes the id out of a listening link and never opens the address itself.
+An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP over HTTP, and `lib/connector.ts` holds the five tools. They reuse the app's own parts: the sample books, the aligner, and published pages. The tools only read, run no model and keep no session, so they need no sign-in. `open_page` takes the id out of a listening link and never opens the address itself. `club_status` does the same with a club's link, drops the invitation in it, names no member, and refuses a class. `pages_wanted` lists what the public page of requests lists.
 
 ## People and clubs
 
@@ -69,9 +69,17 @@ An agent in Sarvam Cowork can call Vachan. `app/api/mcp/route.ts` speaks MCP ove
 
 **Fixing a published page.** `reopen` sets the page back to reading. The publication stays, so the link plays the old recording until the page is published again under the same address. That also closes every listener's mark, because the marks were about the old recording.
 
+**A scene with parts** (`lib/parts.json`, `components/Scene.tsx`). A sentence can have a `speaker` and a `given` recording. Such a sentence counts as read, the server refuses a new recording for it, and the book uses the given one. The computer's lines were made once by `scripts/make-part.ts` and are shared by every visitor, so they belong to no page and are not deleted with one. The reader's lines go through the same route as reading a sentence again.
+
+**The fortnight** (`lib/contest.ts`) is worked out on each visit from pages and retellings. Nothing is stored except that a club joined, so points cannot drift from what was read. **What to read next** (`lib/next.ts`) compares the length of sentences and words; the advice uses the share of words the reader had to fix on their own last page. **Your reading** (`lib/me.ts`) needs no table of its own either.
+
+**A class** is a club with `classroom` set. `clubView` is the one place that decides what a visitor gets: a stranger gets no pages, a pupil only their own name, the teacher names and finished pages but no link to a recording. The talk, the vote, the library, the fortnight and the club's book are refused on the server.
+
+**The reminder** (`lib/push.ts`, `public/sw.js`). The job marks the day first and sends afterwards, so a job that starts twice sends once. The server posts only to the push services of Chrome, Firefox, Safari and Edge, because an open address would let a visitor make our server call anything. A browser that no longer wants reminders is forgotten. On Vercel's free plan a daily job starts at any minute of its hour.
+
 ## Data
 
-`lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`, and for clubs `people`, `clubs`, `members`, `club_pages`, `heard`, `comments`, `reports`, for readers and listeners `requests` and `ears`, and for remembering `tellings` and `slips`.
+`lib/schema.sql` is the whole schema: `pages`, `sentences`, `segments` (recordings and their words), `takes` (each version of a sentence), `mismatches` (marks), `recaps`, `voices`, `publications`, `notes`, `usage`, and for clubs `people`, `clubs`, `members`, `club_pages`, `heard`, `comments`, `reports`, for readers and listeners `requests` and `ears`, and for remembering `tellings` and `slips`, for a club's vote `votes`, and for the reminder `pushes`.
 
 ## Safety
 

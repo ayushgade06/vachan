@@ -138,3 +138,16 @@ These were seen in other projects and written again for a reading app. Quizzes a
 | The "why" is answered aloud to nobody | Grading a spoken opinion would be a guess, and the book's line is a better answer |
 | Two rest days a month in the count of days | One missed evening should not end a habit. The screen never says that something was lost |
 | "I read" became "My reading time" | In Hindi and Marathi the first is different for a man and a woman |
+
+**Read more, the last wave of the afternoon.**
+
+| Change | Why |
+|---|---|
+| A scene with parts: Hamid and the tongs from *Idgah* | Copied from two proofread pages of Wikisource, and a script checked it against them letter by letter. One closing quotation mark that the source lacks was added |
+| A fortnight for clubs, without a table of people | A shared date helps people start. A ranking of readers makes slow ones stop |
+| At most three pages a day count | Otherwise the way to win is to rush |
+| Advice on the next page is private | "You had many mistakes" is nobody else's business |
+| Voting appears from two members | With one member it is only a second list of the same pages |
+| A class shows the teacher less than a club shows a member | Children's recordings are nobody's to hand round. No scores either |
+| The reminder says "about 8" and "up to an hour late" | That is what the free plan promises |
+| The word "fixed" became "repaired" in the rules | The translation had made it "decided" |

@@ -150,6 +150,7 @@ export function Player(p: {
         <h1 lang={lang}>{p.title}</h1>
         <p className="by" lang={lang}>{[p.book, p.author].filter(Boolean).join(', ')}</p>
         {p.synthetic ? <p className="by">{t('listen.synthetic')}</p> : p.reader && <p className="by">{t('listen.readBy', { name: p.reader })}</p>}
+        {p.timeline.some((x) => x.computer) && <p className="by">{t('listen.parts')}</p>}
         {p.checked && <p className="by">{t('ears.checked')}</p>}
         {p.repaired > 0 && <p className="by">{t('listen.repaired', { n: p.repaired })}</p>}
       </div>
@@ -176,6 +177,7 @@ export function Player(p: {
       {words && (
         <div className="now" lang={lang}>
           {part === 'recap' || part === 'previously' ? <p>{p.previously}</p> : part === 'picture' ? <p>{p.picture}</p> : <p>{now.text}</p>}
+          {part === 'page' && now.computer && <p className="by" lang={tag(p.ui)} style={{ font: '400 1rem/1.5 var(--ui)' }}>{t('club.computer')}</p>}
           {part === 'page' && now.repaired && <p className="by" lang={tag(p.ui)} style={{ font: '400 1rem/1.5 var(--ui)' }}>{t('listen.repairedHere')}</p>}
         </div>
       )}

@@ -1,4 +1,4 @@
-import { clubView, findClub, MOST_MEMBERS, type Club } from '@/lib/clubs'
+import { clubView, findClub, MOST_MEMBERS, nextFor, slotsOf, type Club } from '@/lib/clubs'
 import { db } from '@/lib/db'
 import { ApiError } from '@/lib/errors'
 import { line } from '@/lib/notes'
@@ -21,8 +21,9 @@ export const POST = route(async (req, { publicId }) => {
   const reader = await ensureReader(), club = await find(publicId, reader), sql = db()
   const body = (await req.json().catch(() => null)) ?? {}
   if (club.example) throw new ApiError(409, 'example', 'This is an example. Start a club of your own to take part.')
-  if (club.ended_at && !['leave', 'list'].includes(body.action)) throw new ApiError(409, 'ended', 'This club has ended. Its book still plays.')
+  if (club.ended_at && !['leave', 'list', 'contest'].includes(body.action)) throw new ApiError(409, 'ended', 'This club has ended. Its book still plays.')
   const member = () => { if (!club.member) throw new ApiError(403, 'member', 'Only members can do this.') }
+  const noClass = () => { if (club.classroom) throw new ApiError(409, 'class', 'A class does not have this.') }
   const host = () => { if (!club.isHost) throw new ApiError(403, 'host', 'Only the host can do this.') }
 
   switch (body.action) {
@@ -75,7 +76,22 @@ export const POST = route(async (req, { publicId }) => {
       await sql`update clubs set name = ${name} where id = ${club.id}`
       break
     }
-    case 'list': host(); await sql`update clubs set listed = ${body.listed === true} where id = ${club.id}`; break
+    case 'contest': host(); noClass(); await sql`update clubs set contest = ${body.contest === true} where id = ${club.id}`; break
+    case 'vote': {
+      member(); noClass()
+      const { choices } = await nextFor(club, reader, await slotsOf(club.id, reader))
+      if (!choices.some((c) => c.id === body.choice)) throw new ApiError(409, 'taken', 'Someone else has just taken this page.')
+      await sql`insert into votes (club_id, reader_id, choice) values (${club.id}, ${reader}, ${body.choice}) on conflict (club_id, reader_id) do update set choice = excluded.choice, created_at = now()`
+      break
+    }
+    case 'meet': { // a day and an hour in India, or nothing to cancel it
+      host(); noClass()
+      const at = body.at ? new Date(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(body.at) ? `${body.at}:00+05:30` : NaN) : null
+      if (at && !(+at > Date.now() && +at < Date.now() + 366 * 86_400_000)) throw new ApiError(400, 'meet', 'Choose a day and time within the next year.')
+      await sql`update clubs set meets_at = ${at?.toISOString() ?? null} where id = ${club.id}`
+      break
+    }
+    case 'list': host(); noClass(); await sql`update clubs set listed = ${body.listed === true} where id = ${club.id}`; break
     case 'end': host(); await sql`update clubs set ended_at = now() where id = ${club.id}`; break
     default: throw new ApiError(400, 'action', 'Unknown action.')
   }

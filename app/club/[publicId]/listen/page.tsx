@@ -19,7 +19,7 @@ export const viewport = { themeColor: '#000000' }
 export default async function Page({ params, searchParams }: Props) {
   const [{ publicId }, { from }, reader, ui, t] = await Promise.all([params, searchParams, currentReader(), uiLanguage(), words()])
   const club = await findClub(publicId, reader)
-  if (!club) notFound()
+  if (!club || club.classroom) notFound()
   const { pages, member } = await clubView(club, reader)
   const books = await Promise.all(pages.map((p) => (p.publicId ? publication(p.publicId) : null)))
   const slots = pages.map((p, i) => ({ id: p.id, n: p.n, first: p.first, page: books[i] && { ...forPlayer(books[i]), next: null, previous: null } }))

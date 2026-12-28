@@ -15,7 +15,7 @@ export function MyName({ name }: { name: string }) {
 export function NewClub({ books, language, name }: { books: Book[]; language: Lang; name: string }) {
   const t = useT(), say = useSay(), router = useRouter()
   const [book, setBook] = useState(books.find((b) => b.language === language)?.id ?? books[0].id)
-  const [busy, setBusy] = useState(false), [problem, setProblem] = useState('')
+  const [classroom, setClassroom] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState('')
   async function start(form: FormData) {
     setBusy(true); setProblem('')
     try { const { id } = await api<{ id: string }>('/api/clubs', { json: Object.fromEntries(form) }); router.push(`/club/${id}`) } catch (e) { setProblem(say(e)); setBusy(false) }
@@ -37,6 +37,8 @@ export function NewClub({ books, language, name }: { books: Book[]; language: La
         <label className="field"><span>{t('club.pageCount')}</span><input className="input" name="pages" type="number" required min={1} max={40} defaultValue={5} /></label>
       </>}
       <MyName name={name} />
+      <label className="choice"><input type="checkbox" name="classroom" value="yes" checked={classroom} onChange={(e) => setClassroom(e.target.checked)} /><span>{t('class.check')}<br /><small className="hint">{t('class.hint')}</small></span></label>
+      {classroom && <p className="label">{t('class.rule')}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       <button className={`btn solid${busy ? ' busy' : ''}`} style={{ justifySelf: 'start' }} aria-busy={busy} disabled={busy}><Users aria-hidden />{t('club.start')}</button>
     </form>
