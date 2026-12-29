@@ -100,7 +100,7 @@ export function Home({ samples, scans, scenes, shelf, previousId, sampleBook, st
         </section>
       )}
       {shelf.length > 0 && <Shelves shelf={shelf} habit={habit} plan={plan} given={given} />}
-      <nav className="ways" aria-label={t('home.more')}><Link href="/me">{t('me.title')}</Link><Link href="/fortnight">{t('fort.title')}</Link><Link href="/requests">{t('home.requests')}</Link><Link href="/library">{t('home.library')}</Link></nav>
+      <nav className="ways" aria-label={t('home.more')}><Link href="/me">{t('me.title')}</Link><Link href="/fortnight">{t('fort.title')}</Link><Link href="/requests">{t('home.requests')}</Link><Link href="/library">{t('home.library')}</Link><Link href="/accuracy">{t('app.accuracy')}</Link></nav>
 
       <div className="dock">
         <p className={`say${problem ? ' problem' : ''}`} role="status">{problem}</p>

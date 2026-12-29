@@ -355,6 +355,7 @@ for (const lang of ['hi', 'mr', 'bn', 'ta', 'te', 'kn', 'ml', 'gu', 'pa', 'od'])
       await expect(page.locator(`input[value="${lang}-IN"]`)).toBeChecked()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no sideways scrolling at ${width}`).toBe(true)
     }
+    await expect(page.locator('.ways a[href="/accuracy"]')).toBeVisible() // the header has no room for it on a phone
     await axe(page)
     expect(errors).toEqual([])
   })

@@ -153,3 +153,11 @@ These were seen in other projects and written again for a reading app. Quizzes a
 | The word "fixed" became "repaired" in the rules | The translation had made it "decided" |
 
 **A security review before the last deploy** read all the new code and found nine things. All were fixed. The three that mattered: a pupil became the teacher when the teacher left, one visitor could hide any library page by reporting it from two browsers, and a removed member could come back in a new browser.
+
+## 29 December 2026
+
+The last day: no new features. The live site was opened as a stranger would open it, on a laptop and on a phone, and the example was played to its end on both.
+
+| Change | Why |
+|---|---|
+| "How accurate is it?" is also at the bottom of the first screen | The header hides it on a phone, and nothing else led there. Someone on a phone could not find the numbers, or the mistakes the app misses |
